@@ -17,7 +17,7 @@ const busyUi=()=>{if(Date.now()-lastIn<8000)return true;const a=document.activeE
 async function run(f){if(!W.on||working){queued=queued||working;return}working=true;draw();try{await f()}catch(e){console.warn(e);fail(e)}finally{working=false;draw();cRender();if(queued){queued=false;if(cState!=='decide')setTimeout(()=>run(sync),300)}}}
 async function up(){const ts=APP.updated||Date.now(),tx=JSON.stringify(APP);await W.data.save(tx,ts);good(ts);if((APP.updated||0)>ts)queued=true}
 async function down(m,ask){const lu=APP.updated||0,j=await W.data.load();if(!ask&&(APP.updated||0)!==lu){cState='decide';rem=m;return}
- const ts=Number(j.updated)||m.updated,A=applyImport(j),loc=APP.cur;if(!ask&&A.objs[loc])A.cur=loc;window.__webPull=!ask;try{setApp(A)}finally{window.__webPull=false}clearTimeout(cTimer);queued=false;APP.updated=ts;save(true);good(ts);try{stRebase()}catch(e){}show(PG)}
+ const ts=Number(j.updated)||m.updated,A=applyImport(j),loc=APP.cur;if(!ask&&A.objs[loc])A.cur=loc;window.__webPull=!ask;window.__webDown=true;try{setApp(A)}finally{window.__webPull=window.__webDown=false}clearTimeout(cTimer);queued=false;APP.updated=ts;save(true);good(ts);try{stRebase()}catch(e){}show(PG)}
 /* Kern: Wer hat seit dem letzten Abgleich geändert? */
 async function sync(){const m=await W.data.meta(),lu=APP.updated||0;
  if(!m){if(lu)await up();else{cState='ok';W.last=Date.now()}return}

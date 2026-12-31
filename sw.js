@@ -1,5 +1,5 @@
 /* Macht die App ohne Empfang nutzbar. Online kommt immer die neueste Fassung. */
-const C='schaloft-3.1',L=['./','drive.js','abgleich.js','lib/jspdf.umd.min.js','lib/qrcode.js','lib/pdf.min.js','lib/pdf.worker.min.js','manifest.webmanifest','icon-192.png'];
+const C='schaloft-3.2',L=['./','drive.js','anmeldung.js','abgleich.js','lib/jspdf.umd.min.js','lib/qrcode.js','lib/pdf.min.js','lib/pdf.worker.min.js','manifest.webmanifest','icon-192.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(L.map(u=>new Request(u,{cache:'reload'})))).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith('schaloft-')&&x!==C).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',e=>{const u=new URL(e.request.url);if(e.request.method!=='GET'||u.origin!==location.origin||u.pathname.endsWith('/datenschutz.html'))return;

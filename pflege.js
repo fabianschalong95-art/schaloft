@@ -7,20 +7,28 @@ function zaehl(A){const r={o:0,m:0,f:0,a:0};A.order.forEach(id=>{const o=A.objs[
 const zTxt=r=>und([z(r.o,'Objekt','Objekte'),z(r.m,'Mieter','Mieter'),z(r.f,'früherer Mieter','frühere Mieter'),z(r.a,'Abrechnungsjahr','Abrechnungsjahre')]);
 const wann=t=>new Date(t).toLocaleString('de-DE',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'})+' Uhr';
 let prueft=false;
-async function pruefen(){const e=$('pf-bk-r');if(!e||prueft)return;const sag=(k,h)=>{e.innerHTML=`<div class="hint ${k}">${h}</div>`};
+/* Merkt sich nur auf diesem Gerät, wann zuletzt geprüft wurde und was nicht stimmte */
+const PK='bk_pruef',TAG=864e5,pkGet=()=>{try{return JSON.parse(localStorage.getItem(PK)||'{}')||{}}catch(e){return {}}},pkPut=o=>{try{localStorage.setItem(PK,JSON.stringify(o))}catch(e){}};
+function stand(){const e=$('pf-bk-t');if(!e)return;const p=pkGet();e.textContent='Die App prüft das neueste Backup einmal im Monat selbst und meldet sich auf der Startseite nur, wenn etwas nicht stimmt.'+(p.t?' Zuletzt geprüft: '+wann(p.t)+'.':'')}
+async function pruefen(auto){const e=$('pf-bk-r');if(!e||prueft)return;const sag=(k,h,st)=>{if(!auto)e.innerHTML=`<div class="hint ${k}">${h}</div>`;if(!st)return;
+  const v=pkGet(),leer=st==='leer'?(v.leer||0)+1:0;
+  /* Kein Backup kann nach dem Einrichten normal sein: von selbst erst melden, wenn es am nächsten Tag noch fehlt */
+  pkPut(st==='ok'?{t:Date.now(),n:Date.now()+30*TAG}:{t:Date.now(),n:Date.now()+TAG,leer,h:st==='leer'&&leer<2?'':h});stand();if(PG==='start')hinweis()};
  if(!W.on){sag('w','Verbinde zuerst Google Drive.');return}
  prueft=true;sag('w','Das neueste Backup wird geöffnet …');
  try{const m=await window.claude.use('mcp'),L=(await m.callTool('Google Drive','search_files',{pageSize:20})).payload.files;
-  if(!L.length){sag('b','<b>Kein Backup gefunden.</b> Tippe auf „Backup jetzt speichern“.');return}
+  if(!L.length){sag('b','<b>Kein Backup gefunden.</b> Tippe auf „Backup jetzt speichern“.','leer');return}
   const kaputt=[];
   for(const f of L.slice(0,3)){const t=(await m.callTool('Google Drive','download_file_content',{fileId:f.id})).payload;let j,A,r;
    try{j=JSON.parse(t);A=applyImport(await bkMaybeDec(j));r=zaehl(A)}
-   catch(x){if(x&&x.code==='pw'){sag('w',`Das Backup vom ${wann(f.modifiedTime)} konnte nicht geprüft werden. ${esc(x.message)}`);return}kaputt.push(f);continue}
-   const jetzt=zaehl(APP),gleich=zTxt(jetzt)===zTxt(r);
-   sag(kaputt.length?'w':'o',`${kaputt.length?`<b>${kaputt.length===1?'Das neueste Backup ist':'Die '+kaputt.length+' neuesten Backups sind'} nicht lesbar.</b> Speichere gleich ein neues. Das nächstältere ist in Ordnung:<br>`:'<b>Dein neuestes Backup ist lesbar.</b> '}Es ist vom ${wann(f.modifiedTime)}${j.hvEnc?' und verschlüsselt':''}. Darin: ${zTxt(r)}.${gleich?' Das sind genauso viele wie gerade in der App.':` <b>In der App sind es gerade:</b> ${zTxt(jetzt)}.`}<br><small>${esc(f.title)}. Geprüft sind die Daten, nicht die Fotos und PDFs. Geändert wurde nichts.</small>`);return}
-  sag('b',`<b>${kaputt.length===1?'Das Backup ist':'Die '+kaputt.length+' neuesten Backups sind'} nicht lesbar.</b> Deine Daten in der App sind davon nicht betroffen. Tippe auf „Backup jetzt speichern“ und prüfe danach noch einmal.`)}
+   catch(x){if(x&&x.code==='pw'){sag('w',`Das Backup vom ${wann(f.modifiedTime)} konnte nicht geprüft werden. ${esc(x.message)}`,'pw');return}kaputt.push(f);continue}
+   const jetzt=zaehl(APP),gleich=zTxt(jetzt)===zTxt(r),veraltet=(APP.updated||0)-Date.parse(f.modifiedTime)>7*TAG;
+   sag(kaputt.length||veraltet?'w':'o',`${veraltet&&!kaputt.length?'<b>Dein neuestes Backup ist veraltet.</b> Es ist lesbar, aber du hast danach noch viel später etwas geändert. Tippe auf „Backup jetzt speichern“. ':kaputt.length?`<b>${kaputt.length===1?'Das neueste Backup ist':'Die '+kaputt.length+' neuesten Backups sind'} nicht lesbar.</b> Speichere gleich ein neues. Das nächstältere ist in Ordnung:<br>`:'<b>Dein neuestes Backup ist lesbar.</b> '}Es ist vom ${wann(f.modifiedTime)}${j.hvEnc?' und verschlüsselt':''}. Darin: ${zTxt(r)}.${gleich?' Das sind genauso viele wie gerade in der App.':` <b>In der App sind es gerade:</b> ${zTxt(jetzt)}.`}<br><small>${esc(f.title)}. Geprüft sind die Daten, nicht die Fotos und PDFs. Geändert wurde nichts.</small>`,kaputt.length||veraltet?'alt':'ok');return}
+  sag('b',`<b>${kaputt.length===1?'Das Backup ist':'Die '+kaputt.length+' neuesten Backups sind'} nicht lesbar.</b> Deine Daten in der App sind davon nicht betroffen. Tippe auf „Backup jetzt speichern“ und prüfe danach noch einmal.`,'bad')}
  catch(x){console.warn(x);sag('w',x&&x.code==='offline'?'Gerade offline. Prüfe das Backup später noch einmal.':'Google Drive war nicht erreichbar. Prüfe das Backup später noch einmal.')}
  finally{prueft=false}}
+/* Von selbst: höchstens einmal im Monat, nach einer Meldung täglich, nur bei offener App und frischem Abgleich */
+let ruhe=0;setInterval(()=>{if(prueft||Date.now()<ruhe||!W.on||ENC.zu()||!navigator.onLine||document.visibilityState!=='visible'||cState!=='ok'||!(W.last>0)||!APP.updated||Date.now()<(pkGet().n||0))return;ruhe=Date.now()+36e5;pruefen(true)},15000);
 /* ---- Löschhilfe ----
  Stufe 1: Kontaktdaten, Tickets, Schriftverkehr. Die letzte Abrechnung kommt bis Ende des Folgejahres (§ 556 Abs. 3 BGB), ab dem Jahresende laufen 3 Jahre (§§ 195, 199 BGB).
  Stufe 2: Vertrag, Protokolle, Nebenkosten und der Eintrag selbst nach 6 oder 10 Jahren. Rechnungen und Reparaturen bleiben immer. */
@@ -73,16 +81,17 @@ async function loeschen(k,b){if(arbeitet)return;const x=liste().find(x=>key(x)==
   offen='';meld=`${z(n,'Eintrag','Einträge')} gelöscht.${bad?` ${z(bad,'Datei oder Ticket','Dateien oder Tickets')} konnten nicht gelöscht werden und sind noch da.`:''}${fremd?` ${z(fremd,'Datei lag','Dateien lagen')} nicht in Google Drive. Sieh auf deinem Gerät nach, ob es davon noch eine Kopie gibt.`:''} Ältere Backups enthalten die Daten noch. Speichere ein neues Backup und lösche danach die alten, auch auf deinem Stick.`}
  catch(e){console.warn(e);webToast('Es wurde nichts aus der App gelöscht. Prüfe die Verbindung zu Google Drive und versuche es noch einmal.')}
  finally{arbeitet=false;box(true)}}
-document.addEventListener('click',e=>{if(e.target&&e.target.id==='pf-bk'){pruefen();return}const b=e.target&&e.target.closest?e.target.closest('[data-pf]'):null;if(!b)return;const a=b.dataset.pf,k=b.dataset.pfk;
+document.addEventListener('click',e=>{if(e.target&&e.target.id==='pf-bk'){pruefen(false);return}const b=e.target&&e.target.closest?e.target.closest('[data-pf]'):null;if(!b)return;const a=b.dataset.pf,k=b.dataset.pfk;
  if(a==='weg'){confirm2(b,'Sicher? Endgültig löschen',()=>loeschen(k,b));return}
  meld='';if(a==='auf')offen=k;else if(a==='zu')offen='';
  else if(a==='spaeter'){const x=liste().find(x=>key(x)===k);if(x){x.h.lb=tage(tdyISO(),365);save()}offen=''}
+ else if(a==='bk'){go('backup');$('adv-cloud').open=true;setTimeout(()=>$('pf-bk').scrollIntoView({block:'center'}),60)}
  else if(a==='seite'){go('backup');$('pf-grp').open=true;setTimeout(()=>$('pf-grp').scrollIntoView({block:'start'}),60)}
  box()});
 document.addEventListener('change',e=>{if(!e.target||e.target.id!=='pf-n')return;APP.pflege=Object.assign({},APP.pflege,{n:+e.target.value});save();offen='';box()});
 /* ---- Hinweis auf der Startseite ---- */
 const N=document.createElement('div');N.id='pf-neu';$('am-neu').after(N);
-function hinweis(){const L=ENC.zu()?[]:liste().filter(x=>x.da);N.innerHTML=L.length?`<div class="hint w"><b>Alte Mieterdaten prüfen.</b> ${L.length===1?'Bei einem ausgezogenen Mieter':'Bei '+L.length+' ausgezogenen Mietern'} sind Daten wahrscheinlich nicht mehr nötig.<div class="nwb">${btn('seite','Ansehen','')}</div></div>`:''}
+function hinweis(){const bk=W.on&&!ENC.zu()&&pkGet().h,L=ENC.zu()?[]:liste().filter(x=>x.da);N.innerHTML=(bk?`<div class="hint b"><div>${bk}</div><div class="nwb">${btn('bk','Zum Backup','')}</div></div>`:'')+(L.length?`<div class="hint w"><b>Alte Mieterdaten prüfen.</b> ${L.length===1?'Bei einem ausgezogenen Mieter':'Bei '+L.length+' ausgezogenen Mietern'} sind Daten wahrscheinlich nicht mehr nötig.<div class="nwb">${btn('seite','Ansehen','')}</div></div>`:'')}
 const _d=dashRender;dashRender=function(){const r=_d.apply(this,arguments);try{hinweis()}catch(e){console.warn(e)}return r};
-const _s=show;show=function(p){const r=_s.apply(this,arguments);if(PG==='backup'){try{box()}catch(e){console.warn(e)}}else{meld='';offen=''}return r};
+const _s=show;show=function(p){const r=_s.apply(this,arguments);if(PG==='backup'){try{stand();box()}catch(e){console.warn(e)}}else{meld='';offen=''}return r};
 })();

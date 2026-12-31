@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <title>SchaLoft</title>
 <meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-4PGaZy3plUVBosSuI06Q2W1cPHZRQ3JhYnXtFZVy2I8=' 'sha256-2sxplq7sDCjWiiB2oLUg09auieic7CXvVNCLCMWJf80=' 'sha256-hsFKYuvm7di7Ve9eQS6pTJczm1B9rhPIUfr1UnAlFLk='; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' blob:; frame-src 'self' blob: data:; object-src 'none'; base-uri 'none'; form-action 'none'; connect-src 'self' data: blob: https://www.googleapis.com https://oauth2.googleapis.com https://gmail.googleapis.com https://generativelanguage.googleapis.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-4PGaZy3plUVBosSuI06Q2W1cPHZRQ3JhYnXtFZVy2I8=' 'sha256-2sxplq7sDCjWiiB2oLUg09auieic7CXvVNCLCMWJf80=' 'sha256-FrA78d4Dx497V0EBAeyKujJknpGVpdFPJ5dH8xqPbA4='; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' blob:; frame-src 'self' blob: data:; object-src 'none'; base-uri 'none'; form-action 'none'; connect-src 'self' data: blob: https://www.googleapis.com https://oauth2.googleapis.com https://gmail.googleapis.com https://generativelanguage.googleapis.com">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><meta name="theme-color" content="#1d4ed8"><meta name="apple-mobile-web-app-title" content="SchaLoft">
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%3E%3Cdefs%3E%3ClinearGradient%20id='g'%20x1='0'%20y1='0'%20x2='1'%20y2='1'%3E%3Cstop%20offset='0'%20stop-color='%233b82f6'/%3E%3Cstop%20offset='1'%20stop-color='%231d4ed8'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect%20width='32'%20height='32'%20rx='9'%20fill='url%28%23g%29'/%3E%3Cpath%20d='M7%2016.5%2016%208.5l9%208'%20fill='none'%20stroke='white'%20stroke-width='2.4'%20stroke-linecap='round'%20stroke-linejoin='round'/%3E%3Cpath%20d='M10.5%2015.5V23h11v-7.5'%20fill='none'%20stroke='white'%20stroke-width='2.2'%20stroke-linecap='round'%20stroke-linejoin='round'/%3E%3Crect%20x='14'%20y='17.5'%20width='4'%20height='5.5'%20rx='1'%20fill='white'%20opacity='.9'/%3E%3C/svg%3E">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -739,7 +739,7 @@ main{padding-bottom:96px!important}#lk-btn{bottom:74px!important}#pdf-toast,#sv-
 <a class="tile" href="#vi" data-go="vi"><b>Verbrauchsinformation</b><span>Monatliche Information zu Heizung und Wasser</span></a>
 <a class="tile" href="#backup" data-go="backup"><b>Einstellungen</b><span>Google Drive, Geräte, Sicherung und Sperre</span></a>
 </div>
-<p class="note" id="s-ver" style="margin:14px 0 0">SchaLoft V6.1<span id="web-ver"></span></p>
+<p class="note" id="s-ver" style="margin:14px 0 0">SchaLoft V6.2<span id="web-ver"></span></p>
 <section id="s-objs" style="display:none!important"><h2>Objekte</h2><div id="s-objlist"></div></section>
 </div>
 
@@ -800,7 +800,7 @@ main{padding-bottom:96px!important}#lk-btn{bottom:74px!important}#pdf-toast,#sv-
 <h1>Tickets</h1>
 <p class="sub">Alles, was gerade ansteht: Anfragen, Probleme, Reparaturen und laufende Dinge. Offene Tickets siehst du auch auf der Startseite.</p>
 <section id="gm"><h2>Mails aus Gmail</h2>
-<p class="note" style="margin-top:0">Zeigt neue Mails der letzten 30 Tage aus dem Posteingang. In Gmail ändert sich dabei nichts. „Ticket daraus machen“ übernimmt Betreff, Absender, Datum, Text, Fotos und PDFs ins Formular, speichern musst du selbst.</p><div id="gm-con"></div><button id="gm-pq" hidden></button>
+<p class="note" style="margin-top:0">Zeigt neue Mails der letzten 30 Tage aus dem Posteingang. In Gmail ändert sich dabei nichts. Mails deiner Mieter legt die App auf Wunsch von selbst als Ticket an. Bei allen anderen übernimmt „Ticket daraus machen“ Betreff, Absender, Datum, Text, Fotos und PDFs ins Formular, speichern musst du dort selbst.</p><div id="gm-con"></div><button id="gm-pq" hidden></button>
 <p style="margin:0"><button class="p" id="gm-get">Mails abrufen</button></p><p class="note" id="gm-msg" role="status"></p>
 <details class="xchd" id="gm-pd"><summary>Mails einfügen (ohne Gmail-Verbindung)</summary><div class="xchb">
 <p class="note">Kopiere den Text einer Mail hierher. Du ergänzt die Angaben und speicherst das Ticket selbst.</p><label for="gm-pt">Text der Mail</label><textarea id="gm-pt" rows="6"></textarea>
@@ -3210,7 +3210,7 @@ function fSetPhoto(b){try{fStopCam()}catch(e){}ubzNew(b,'jahr')}
 function fVal(r){if(!r)return '';const v=String(r.vorkomma==null?'':r.vorkomma).replace(/\D/g,''),n=String(r.nachkomma==null?'':r.nachkomma).replace(/\D/g,'');if(!v&&!n)return '';return (v.replace(/^0+(?=\d)/,'')||'0')+(n?','+n:'')}
 function fNum(x){return String(Math.round(x*1000)/1000).replace('.',',')}
 /* Speichern */
-async function fSaveFile(name,blob,sub){const c=fCfg(),o=cur();
+async function fSaveFile(name,blob,sub,ob){const c=fCfg(),o=ob||cur();
  if(!/^(Backup)(\/|$)/.test(sub||'')&&!/^Hausverwaltung_/.test(name)){const seg=String(sub||'').split('/')[0],un=seg==='Haus'||o.units.some(u=>fSafe(u.n)===seg)?seg:'';name=(un&&!name.includes(un)?un+'_':'')+name}
  if(FD&&FD.fs){try{const dir=fJoin(c.dir,fSafe(o.name),sub);await FD.fs.mkdir(dir,{recursive:true});let p=fJoin(dir,name);if(await FD.fs.exists(p))p=fJoin(dir,Date.now()+'_'+name);
    await FD.fs.writeFile(p,new Uint8Array(await blob.arrayBuffer()));FPERM='granted';fStatus();return {path:p,disk:true}}
@@ -4807,7 +4807,7 @@ function tkFneu(){const e=$('tk-fneu');if(e)e.innerHTML=TKF.neu.map((x,i)=>`<spa
 async function tkFread(files){const L=[];let bad=0;for(const f of [...(files||[])].slice(0,12)){try{const b=await rpScaleFile(f);L.push({b,url:URL.createObjectURL(b)})}catch(e){bad++}}return {L,bad}}
 const tkAnz=L=>{const d=L.filter(x=>x.nm).length,f=L.length-d;return [f?f+(f===1?' Foto':' Fotos'):'',d?d+(d===1?' Datei':' Dateien'):''].filter(Boolean).join(' und ')};
 async function tkFsave(o,t,L){const u=t.unit===''||t.unit==='haus'?null:o.units[Number(t.unit)],r=tkRep(o,t),d=new Date(),z=[d.getHours(),d.getMinutes(),d.getSeconds()].map(x=>String(x).padStart(2,'0')).join('');t.ord=t.ord||fSafe('Ticket_'+t.nr+'_'+String(t.titel).slice(0,30));t.fotos=t.fotos||[];let n=0,disk=true;
- for(const x of L){const nm=x.nm?'Mail_'+String(t.fotos.length+1).padStart(2,'0')+'_'+z+'_'+fSafe(x.nm.replace(/\.[^.]*$/,'').slice(0,40))+(/\.[a-z0-9]{2,5}$/i.exec(x.nm)||['.pdf'])[0].toLowerCase():'Foto_'+String(t.fotos.length+1).padStart(2,'0')+'_'+z+'.jpg',s=await fSaveFile(nm,x.b,fJoin(fSafe(u?tkUn(o,t):'Haus'),'Tickets',t.ord)),p={pfad:s.path,disk:s.disk};if(x.nm)p.name=x.nm;t.fotos.push(p);if(!x.nm)TKF.url[s.path]=x.url;if(r&&!x.nm)(r.fotos=r.fotos||[]).push({...p});disk=disk&&s.disk;n++}
+ for(const x of L){const nm=x.nm?'Mail_'+String(t.fotos.length+1).padStart(2,'0')+'_'+z+'_'+fSafe(x.nm.replace(/\.[^.]*$/,'').slice(0,40))+(/\.[a-z0-9]{2,5}$/i.exec(x.nm)||['.pdf'])[0].toLowerCase():'Foto_'+String(t.fotos.length+1).padStart(2,'0')+'_'+z+'.jpg',s=await fSaveFile(nm,x.b,fJoin(fSafe(u?tkUn(o,t):'Haus'),'Tickets',t.ord),o),p={pfad:s.path,disk:s.disk};if(x.nm)p.name=x.nm;t.fotos.push(p);if(!x.nm)TKF.url[s.path]=x.url;if(r&&!x.nm)(r.fotos=r.fotos||[]).push({...p});disk=disk&&s.disk;n++}
  if(n){tkLog(t,tkAnz(L)+' hinzugefügt');save()}return disk?'im Ordner abgelegt':'heruntergeladen, der Ablageordner ist hier nicht erreichbar'}
 function tkFhtml(o,t,i){const F=t.fotos||[];return `<div class="ug"><h4>Fotos und Dateien</h4>${F.length?`<div class="tkf">${F.map((f,k)=>`<span>${TKF.url[f.pfad]?`<img src="${TKF.url[f.pfad]}" alt="Foto ${k+1}">`:''}${f.disk?`<button type="button" data-fo-show="${esc(f.pfad)}">${f.name?esc(f.name):'Foto '+(k+1)} im Ordner zeigen</button>`:`<small>${esc(f.pfad)}</small>`}</span>`).join('')}</div>`:''}<div class="nwb"><label class="fbtn">Foto hinzufügen<input type="file" accept="image/*" multiple data-tkfile="${i}" aria-label="Foto zum Ticket hinzufügen"></label></div></div>`}
 /* Eingangsbestätigung */
@@ -5222,7 +5222,7 @@ window.__v16=true;try{syncUnits();calc()}catch(e){console.error(e)}
  pop.addEventListener('click',e=>{e.stopPropagation();const b=e.target.closest('[data-si]');if(b&&!b.disabled)pick(+b.dataset.si)});
  window.addEventListener('scroll',e=>{if(sel&&!(e.target instanceof Node&&pop.contains(e.target)))close()},true);window.addEventListener('resize',()=>close());window.addEventListener('blur',()=>close());window.addEventListener('hashchange',()=>close())})();
 </script>
-<script src="anmeldung.js"></script><script src="verschluesselung.js"></script><script src="mail.js"></script><script src="kalender.js"></script><script src="vertraege.js"></script><script src="datum.js"></script><script src="ki.js"></script><script src="geraete.js"></script><script src="abgleich.js"></script>
+<script src="anmeldung.js"></script><script src="verschluesselung.js"></script><script src="mail.js"></script><script src="kalender.js"></script><script src="vertraege.js"></script><script src="datum.js"></script><script src="ki.js"></script><script src="geraete.js"></script><script src="mieterpost.js"></script><script src="abgleich.js"></script>
 <div id="ck-modal"><div></div></div>
 <div id="fp-modal"><div></div></div>
 <div id="st-modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:99;align-items:center;justify-content:center"><div style="background:#fff;border-radius:10px;padding:20px 22px;max-width:420px;width:90%;box-shadow:0 8px 30px rgba(0,0,0,.3)"><b style="font-size:1.1em">Änderungen speichern?</b><p style="margin:10px 0 16px">Du hast auf dieser Seite Daten geändert. Möchtest du sie speichern?</p><div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end"><button id="st-m-cancel">Abbrechen</button><button id="st-m-disc">Nicht speichern</button><button class="p" id="st-m-save">Speichern</button></div></div></div>

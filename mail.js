@@ -19,7 +19,7 @@ const T={
  search_threads:async a=>{const l=await W.g.jget(B+'/threads?'+new URLSearchParams({q:a.query,maxResults:a.pageSize||50}));if(ich===null)try{ich=(await W.g.jget(B+'/profile')).emailAddress||''}catch(e){ich=''}
   const L=l.threads||[],out=[];let i=0;await Promise.all([1,2,3,4,5].map(async()=>{while(i<L.length){const k=i++,t=await W.g.jget(B+'/threads/'+L[k].id+'?format=metadata&metadataHeaders=Subject&metadataHeaders=From');out[k]={id:t.id,viewUrl:'https://mail.google.com/mail/u/'+(ich?'?authuser='+encodeURIComponent(ich):'0/')+'#all/'+t.id,messages:(t.messages||[]).filter(m=>!(m.labelIds||[]).some(x=>x==='DRAFT'||x==='TRASH')).map(form)}}}));
   return {threads:out,nextPageToken:l.nextPageToken}},
- get_message:async a=>{const m=await W.g.jget(B+'/messages/'+a.messageId+'?format=full'),t=teile(m.payload);AN={msg:a.messageId,L:t.an};return Object.assign(form(m),{plaintextBody:t.plain.trim()?t.plain:rein(t.html),attachments:t.an.map(x=>x.name)})},
+ get_message:async a=>{const m=await W.g.jget(B+'/messages/'+a.messageId+'?format=full'),t=teile(m.payload);AN={msg:a.messageId,L:t.an};const as=kopf(m,'auto-submitted');return Object.assign(form(m),{auto:!!as&&!/^no\b/i.test(as)||!!kopf(m,'x-autoreply'),plaintextBody:t.plain.trim()?t.plain:rein(t.html),attachments:t.an.map(x=>x.name)})},
  send_message:async a=>{try{await W.g.token()}catch(e){throw err(e.code==='auth'?'needs_reauth':'vorher_offline')}
   const an=[];for(const x of a.anh||[])an.push({name:x.name,u:new Uint8Array(await x.blob.arrayBuffer())});if(an.reduce((s,x)=>s+x.u.length,0)>3e6)throw err('zu_gross');
   await W.g.api(B+'/messages/send',{method:'POST',einmal:true,headers:{'Content-Type':'application/json'},body:JSON.stringify({raw:mime(a,an)})});return {}}};
@@ -39,6 +39,7 @@ async function laden(msg){const L=AN.msg===msg?AN.L.filter(x=>istPdf(x)||istBild
  for(const x of L)try{const d=x.data||(await W.g.jget(B+'/messages/'+msg+'/attachments/'+x.id,{ms:120000})).data,b=new Blob([un(d)],{type:istPdf(x)?'application/pdf':/^image\//.test(x.mime)?x.mime:'image/jpeg'});
   let k=null;if(!istPdf(x))k=(await tkFread([new File([b],x.name,{type:b.type})])).L[0]||null;out.push(Object.assign({mail:1},k||{b,url:'',nm:x.name}))}catch(e){bad++}
  return {L:out,bad}}
+W.mailAnh=laden;
 const schlecht=n=>n?' '+(n===1?'Ein Anhang konnte':n+' Anhänge konnten')+' nicht geladen werden, sieh in Gmail nach.':'';
 const _drop=gmDrop;gmDrop=()=>{TKF.neu=TKF.neu.filter(x=>!x.mail);_drop();tkFneu()};
 const _take=gmTake;gmTake=async id=>{await _take(id);const o=APP.cur,da=()=>GMX.src&&GMX.src.msg===id&&APP.cur===o;if(!da()||AN.msg!==id||!AN.L.length)return;const b=$('tk-add');b.disabled=true;tkMsg('Anhänge der Mail werden geladen …');

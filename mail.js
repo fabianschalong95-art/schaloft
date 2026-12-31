@@ -13,13 +13,13 @@ const form=m=>Object.assign({id:m.id,subject:kopf(m,'subject'),date:new Date(Num
 function text(p){const u=un((p.body||{}).data);try{return TD(u,'utf-8')}catch(e){const c=(p.headers||[]).find(h=>/^content-type$/i.test(h.name)),x=c&&/charset="?([\w-]+)/i.exec(c.value);try{return new TextDecoder(x&&!/utf-?8/i.test(x[1])?x[1]:'windows-1252').decode(u)}catch(y){return new TextDecoder('windows-1252').decode(u)}}}
 /* HTML-Mail ohne Bilder und ohne Skripte als reiner Text */
 function rein(h){const d=new DOMParser().parseFromString(h,'text/html');d.querySelectorAll('script,style,head,title').forEach(e=>e.remove());d.querySelectorAll('br').forEach(e=>e.replaceWith('\n'));d.querySelectorAll('p,div,tr,li,h1,h2,h3,h4,blockquote,table').forEach(e=>e.append('\n'));return d.body.textContent.replace(/\u00a0/g,' ').replace(/[ \t]+/g,' ').replace(/ ?\n ?/g,'\n').replace(/\n{3,}/g,'\n\n').trim()}
-function teile(p){const R={plain:'',html:'',an:[]};(function geh(x){if(!x)return;if(x.filename)R.an.push(x.filename);else if(x.mimeType==='text/plain'&&x.body&&x.body.data)R.plain+=(R.plain?'\n':'')+text(x);else if(x.mimeType==='text/html'&&x.body&&x.body.data)R.html+=text(x);(x.parts||[]).forEach(geh)})(p);return R}
-let ich=null;
+function teile(p){const R={plain:'',html:'',an:[]};(function geh(x){if(!x)return;if(x.filename)R.an.push({name:x.filename,mime:String(x.mimeType||''),id:(x.body||{}).attachmentId,data:(x.body||{}).data,size:(x.body||{}).size||0});else if(x.mimeType==='text/plain'&&x.body&&x.body.data)R.plain+=(R.plain?'\n':'')+text(x);else if(x.mimeType==='text/html'&&x.body&&x.body.data)R.html+=text(x);(x.parts||[]).forEach(geh)})(p);return R}
+let ich=null,AN={L:[]};
 const T={
  search_threads:async a=>{const l=await W.g.jget(B+'/threads?'+new URLSearchParams({q:a.query,maxResults:a.pageSize||50}));if(ich===null)try{ich=(await W.g.jget(B+'/profile')).emailAddress||''}catch(e){ich=''}
   const L=l.threads||[],out=[];let i=0;await Promise.all([1,2,3,4,5].map(async()=>{while(i<L.length){const k=i++,t=await W.g.jget(B+'/threads/'+L[k].id+'?format=metadata&metadataHeaders=Subject&metadataHeaders=From');out[k]={id:t.id,viewUrl:'https://mail.google.com/mail/u/'+(ich?'?authuser='+encodeURIComponent(ich):'0/')+'#all/'+t.id,messages:(t.messages||[]).filter(m=>!(m.labelIds||[]).some(x=>x==='DRAFT'||x==='TRASH')).map(form)}}}));
   return {threads:out,nextPageToken:l.nextPageToken}},
- get_message:async a=>{const m=await W.g.jget(B+'/messages/'+a.messageId+'?format=full'),t=teile(m.payload);return Object.assign(form(m),{plaintextBody:t.plain.trim()?t.plain:rein(t.html),attachments:t.an})},
+ get_message:async a=>{const m=await W.g.jget(B+'/messages/'+a.messageId+'?format=full'),t=teile(m.payload);AN={msg:a.messageId,L:t.an};return Object.assign(form(m),{plaintextBody:t.plain.trim()?t.plain:rein(t.html),attachments:t.an.map(x=>x.name)})},
  send_message:async a=>{try{await W.g.token()}catch(e){throw err(e.code==='auth'?'needs_reauth':'vorher_offline')}
   await W.g.api(B+'/messages/send',{method:'POST',einmal:true,headers:{'Content-Type':'application/json'},body:JSON.stringify({raw:mime(a)})});return {}}};
 /* ---- Senden ---- */
@@ -30,6 +30,19 @@ function mime(a){const adr=l=>(l||[]).map(zeile).filter(Boolean).join(',\r\n '),
  return b64(utf(H.join('\r\n'))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
 W.mail=async(t,a)=>{if(!W.on||!W.gmail())throw err('server_not_connected');if(!T[t])throw err('not_in_manifest');
  try{const r=await T[t](a||{});if(W.gmAus){W.gmAus=false;zeig()}return {payload:r}}catch(e){if(e.code==='aus'){W.gmAus=true;zeig()}throw e}};
+/* ---- Fotos und PDFs aus einer Mail. Kleine Bilder sind fast immer Logos aus der Signatur. ---- */
+const istBild=x=>/^image\//.test(x.mime)||/\.(jpe?g|png|heic|heif|webp|gif)$/i.test(x.name),istPdf=x=>x.mime==='application/pdf'||/\.pdf$/i.test(x.name);
+async function laden(msg){const L=AN.msg===msg?AN.L.filter(x=>istPdf(x)||istBild(x)&&x.size>=15000).slice(0,12):[],out=[];let bad=0;
+ for(const x of L)try{const d=x.data||(await W.g.jget(B+'/messages/'+msg+'/attachments/'+x.id,{ms:120000})).data,b=new Blob([un(d)],{type:istPdf(x)?'application/pdf':/^image\//.test(x.mime)?x.mime:'image/jpeg'});
+  let k=null;if(!istPdf(x))k=(await tkFread([new File([b],x.name,{type:b.type})])).L[0]||null;out.push(Object.assign({mail:1},k||{b,url:'',nm:x.name}))}catch(e){bad++}
+ return {L:out,bad}}
+const schlecht=n=>n?' '+(n===1?'Ein Anhang konnte':n+' Anhänge konnten')+' nicht geladen werden, sieh in Gmail nach.':'';
+const _drop=gmDrop;gmDrop=()=>{TKF.neu=TKF.neu.filter(x=>!x.mail);_drop();tkFneu()};
+const _take=gmTake;gmTake=async id=>{await _take(id);const o=APP.cur,da=()=>GMX.src&&GMX.src.msg===id&&APP.cur===o;if(!da()||AN.msg!==id||!AN.L.length)return;const b=$('tk-add');b.disabled=true;tkMsg('Anhänge der Mail werden geladen …');
+ try{const r=await laden(id);if(!da()){tkMsg('');return}TKF.neu=TKF.neu.concat(r.L);tkFneu();tkMsg((r.L.length?tkAnz(r.L)+' aus der Mail übernommen. Mit ✕ entfernst du, was du nicht brauchst.':'')+schlecht(r.bad))}finally{b.disabled=false}};
+const _note=gmNote;gmNote=async id=>{const m=(GMX.list||[]).find(x=>x.id===id),k=m&&gmTicket(m.thread);await _note(id);if(!k||!gmS().seen.includes(id)||AN.msg!==id||!AN.L.length)return;const ms=$('gm-msg').textContent;
+ if(k.id!==APP.cur){gmMsg(ms+' Die Anhänge findest du in Gmail, das Ticket gehört zu einem anderen Objekt.');return}
+ const o=cur();gmMsg(ms+' Anhänge werden geladen …');const r=await laden(id);let x='';if(r.L.length)try{x=' '+tkAnz(r.L)+' '+await tkFsave(o,k.t,r.L)+'.'}catch(e){r.bad+=r.L.length}if(PG==='tk'&&cur()===o)tkRender();gmMsg(ms+x+schlecht(r.bad))};
 /* ---- Meldungen und Knöpfe ---- */
 const TXT={server_not_connected:'Gmail ist auf diesem Gerät noch nicht verbunden. Klicke unter Einstellungen, „Google Drive und Geräte“ auf „Gmail verbinden“.',needs_reauth:'Die Google-Anmeldung ist abgelaufen. Melde dich neu an.',auth:'Die Google-Anmeldung ist abgelaufen. Melde dich neu an.',aus:'Die Gmail API ist in deinem Google-Projekt noch nicht aktiviert. Den Link dazu findest du unter Einstellungen, „Google Drive und Geräte“.',not_granted:'Google hat den Zugriff auf Gmail nicht erlaubt. Verbinde Gmail neu und setze dabei alle Haken.',rate_limited:'Gerade sind zu viele Abfragen unterwegs. Warte kurz und versuche es erneut.',offline:'Gmail ist gerade nicht erreichbar. Prüfe deine Internetverbindung und versuche es noch einmal.',vorher_offline:'Gerade offline.',adresse:'Gmail hat die Mail abgelehnt. Prüfe die E-Mail-Adresse.'};
 gmErr=e=>TXT[e&&e.code]||'Gmail hat nicht geantwortet. Versuche es gleich noch einmal.';

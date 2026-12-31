@@ -130,6 +130,13 @@ const mcp={callTool:async(s,t,a)=>{if(s!=='Google Drive'||!W.on)throw err('serve
  if(t==='download_file_content')return {payload:await (await api(U.api+'/files/'+a.fileId+'?alt=media',{ms:180000})).text()};
  if(t==='trash_file'){await jpost(U.api+'/files/'+a.fileId+'?fields=id',{trashed:true},'PATCH');ixT=0;return {payload:{}}}
  throw err('unbekannt')}};
+/* Lesbare Altstände nach dem Einschalten der Verschlüsselung ersetzen, auch ältere Fassungen in Drive */
+const altWeg=async id=>{const j=await jget(U.api+'/files/'+id+'/revisions?pageSize=1000&fields=revisions(id)');for(const r of (j.revisions||[]).slice(0,-1))await api(U.api+'/files/'+id+'/revisions/'+r.id,{method:'DELETE'})};
+W.umschluesseln=async f=>{let n=0,bad=0;await W.flush();await index(0);if(!dId)await dFind();if(dId)try{await altWeg(dId)}catch(e){bad++}
+ for(const x of [...IX.by.values()])if(/^(Hausverwaltung_(Backup|Auto|Sicherheitskopie)|Konflikt_).*\.json$/.test(x.name))try{const t=await (await api(U.api+'/files/'+x.id+'?alt=media',{ms:180000})).text(),neu=await f(t);if(neu){ixAdd(await send(x.id,{},new TextEncoder().encode(neu).buffer,'application/json'));n++}await altWeg(x.id)}catch(e){bad++}
+ return {n,bad}};
+/* Verschlüsselter Bestand? Dann darf die App vor der Anmeldung nichts speichern. */
+try{const r=localStorage.getItem('app1')||'',L=rd('lock1');if(r.startsWith('{"hvEnc":2')){window.__encGuard=true;if(!L||!L.enc){wr('lock1',Object.assign({min:10},JSON.parse(r).head));document.documentElement.classList.add('locked')}}else if(L&&L.enc)window.__encGuard=true}catch(e){window.__encGuard=true}
 window.claude={use:async n=>{await W.ready;return n==='desktop'?(W.on?FDx:null):n==='mcp'?mcp:null}};
 if(/^#koppeln=/.test(location.hash)){try{W.pairRead(location.hash);W.paired=true}catch(e){W.loginErr=e.message}history.replaceState(null,'',redir()+'#backup')}
 W.ready=back().then(async()=>{W.on=!!(rd(CFG)&&rd(TOK));W.state=W.on?'ok':'none';if(W.on){try{const s=await tx('kv','readonly',s=>s.get('ix'));if(s&&!IX)IX=build(s);await outLoad()}catch(e){}}W.emit()});

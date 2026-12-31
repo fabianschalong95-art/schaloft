@@ -27,9 +27,10 @@ lkOff=einmal(async()=>{const L=lkGet(),m=$('lk-msg');if(!L)return;if(!await chk(
  teile({off:true,t:Date.now()});$('lk-cur').value='';$('lk-rcbox').style.display='none';lkRender(true);m.textContent='Die Anmeldung ist ausgeschaltet.'});
 lkRender=keep=>{const L=lkGet();if(!$('lk-st'))return;$('lk-st').textContent=L?(L.user?'Die Anmeldung ist aktiv. Benutzername: '+L.user+'.':'Es ist nur eine PIN eingerichtet. Mit einem Benutzernamen und Passwort gilt die Anmeldung auf allen Geräten.')+(L.min?' Gesperrt wird nach '+L.min+' Minuten ohne Eingabe.':' Gefragt wird beim Öffnen der App.'):'Die Anmeldung ist nicht eingerichtet. Wer dein entsperrtes Gerät hat, kann die App öffnen.';
  ['lk-curw','lk-off','lk-now'].forEach(i=>{$(i).style.display=L?'':'none'});if(L){$('lk-min').value=String(L.min==null?10:L.min);if(!keep&&L.user)$('lk-u').value=L.user}if(!keep)$('lk-msg').textContent='';lkBtn()};
+window.LKX={warte,fehl,auf,einmal,chk};
 const _lock=lkLock;lkLock=()=>{alle();_lock();const L=lkGet();if(L&&L.user)try{$('lk-user').focus()}catch(e){}};
 /* Beim Abgleich gilt die zuletzt geänderte Anmeldung. Eine eingelesene Sicherung ändert die Anmeldung nicht. */
-const _set=setApp;setApp=function(A){const mein=APP&&APP.login,neu=A.login,nimm=window.__webDown&&neu&&(!mein||(neu.t||0)>=(mein.t||0))?neu:mein;if(nimm)A.login=nimm;else delete A.login;const r=_set.apply(this,arguments);
+const _set=setApp;setApp=function(A){if(window.__enc&&window.__enc.an()){delete A.login;return _set.apply(this,arguments)}const mein=APP&&APP.login,neu=A.login,nimm=window.__webDown&&neu&&(!mein||(neu.t||0)>=(mein.t||0))?neu:mein;if(nimm)A.login=nimm;else delete A.login;const r=_set.apply(this,arguments);
  if(window.__webDown&&nimm){const L=lkGet();if(nimm.off){if(L&&L.user){lkPut(null);auf()}}else if(!L||L.t!==nimm.t){lkPut(Object.assign({},nimm,{min:L&&L.min!=null?L.min:10}));if(!L)lkLock()}}return r};
 document.addEventListener('keydown',e=>{if(e.key!=='Enter'||!e.target)return;if(e.target.id==='lk-user')$('lk-in').focus();else if(e.target.id==='lk-np')lkRecover()});
 alle();if(lkIsLocked())setTimeout(()=>{const L=lkGet();if(L)$(L.user?'lk-user':'lk-in').focus()},100);

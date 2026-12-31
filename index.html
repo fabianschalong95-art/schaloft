@@ -739,7 +739,7 @@ main{padding-bottom:96px!important}#lk-btn{bottom:74px!important}#pdf-toast,#sv-
 <a class="tile" href="#vi" data-go="vi"><b>Verbrauchsinformation</b><span>Monatliche Information zu Heizung und Wasser</span></a>
 <a class="tile" href="#backup" data-go="backup"><b>Einstellungen</b><span>Google Drive, Geräte, Sicherung und Sperre</span></a>
 </div>
-<p class="note" id="s-ver" style="margin:14px 0 0">SchaLoft V6.2<span id="web-ver"></span></p>
+<p class="note" id="s-ver" style="margin:14px 0 0">SchaLoft V6.3<span id="web-ver"></span></p>
 <section id="s-objs" style="display:none!important"><h2>Objekte</h2><div id="s-objlist"></div></section>
 </div>
 
@@ -903,9 +903,10 @@ main{padding-bottom:96px!important}#lk-btn{bottom:74px!important}#pdf-toast,#sv-
 <details class="grp" data-g="adv" id="adv-cloud" open><summary><span class="gh"><span class="gt">Google Drive und Geräte <span id="adv-cl-st" hidden></span></span><span class="gs">Gleicher Stand auf Handy, Tablet und PC</span></span><button class="info" type="button" data-info="adv" aria-label="Erklärung">i</button></summary><div class="gb"><div id="web-box"></div>
 <h3 style="margin:22px 0 6px;font-size:15px">Backups in Google Drive</h3><p style="margin:8px 0"><button class="p" id="gd-save">Backup jetzt speichern</button> <button id="gd-find">Backups anzeigen und laden</button></p>
 <p style="margin:8px 0">Behalte die neuesten <input id="gd-keep" class="n" value="5" style="width:70px;min-width:0;display:inline-block"> Backups. <button id="gd-clean">Alte Backups aufräumen</button></p>
-<div id="gd-list"></div><p class="note" id="gd-msg"></p>
+<p style="margin:8px 0"><button type="button" id="pf-bk">Neuestes Backup prüfen</button></p><div id="pf-bk-r" role="status"></div><div id="gd-list"></div><p class="note" id="gd-msg"></p>
 <div hidden><p id="cl-status"></p><button id="cl-on"></button><button id="cl-up"></button><button id="cl-down"></button><button id="cl-off"></button><button id="cl-del"></button><div id="cl-dec"></div></div></div></details>
 <details class="grp" data-g="ki" id="ki-grp"><summary><span class="gh"><span class="gt">Auslesen mit KI (Google Gemini)</span><span class="gs">Rechnungen, Fotos und Zählerstände automatisch lesen</span></span></summary><div class="gb"><div id="ki-box"></div></div></details>
+<details class="grp" data-g="pflege" id="pf-grp"><summary><span class="gh"><span class="gt">Alte Mieterdaten löschen</span><span class="gs">Erinnert dich nach Ablauf der Fristen, löscht nur mit deiner Zustimmung</span></span></summary><div class="gb"><div id="pf-box"></div></div></details>
 <details class="grp" data-g="einheit" id="un-d"><summary><span class="gh"><span class="gt">Einheiten der Zähler</span><span class="gs">Womit Gas, Wärme und Wasser abgelesen werden</span></span><button class="info" type="button" data-info="einheit" aria-label="Erklärung zu Einheiten der Zähler">i</button></summary><div class="gb"><div id="un-body"></div></div></details>
 <details class="grp" data-g="sperre"><summary><span class="gh"><span class="gt">Anmeldung</span><span class="gs">Benutzername und Passwort beim Öffnen der App</span></span><button class="info" type="button" data-info="sperre" aria-label="Erklärung zur Anmeldung">i</button></summary><div class="gb">
 <p class="note" style="margin-top:0">Die App fragt beim Öffnen und nach einer Pause nach Benutzername und Passwort. Du richtest das einmal ein, es gilt dann auf allen verbundenen Geräten.</p>
@@ -5222,7 +5223,7 @@ window.__v16=true;try{syncUnits();calc()}catch(e){console.error(e)}
  pop.addEventListener('click',e=>{e.stopPropagation();const b=e.target.closest('[data-si]');if(b&&!b.disabled)pick(+b.dataset.si)});
  window.addEventListener('scroll',e=>{if(sel&&!(e.target instanceof Node&&pop.contains(e.target)))close()},true);window.addEventListener('resize',()=>close());window.addEventListener('blur',()=>close());window.addEventListener('hashchange',()=>close())})();
 </script>
-<script src="anmeldung.js"></script><script src="verschluesselung.js"></script><script src="mail.js"></script><script src="kalender.js"></script><script src="vertraege.js"></script><script src="datum.js"></script><script src="ki.js"></script><script src="geraete.js"></script><script src="mieterpost.js"></script><script src="abgleich.js"></script>
+<script src="anmeldung.js"></script><script src="verschluesselung.js"></script><script src="mail.js"></script><script src="kalender.js"></script><script src="vertraege.js"></script><script src="datum.js"></script><script src="ki.js"></script><script src="geraete.js"></script><script src="mieterpost.js"></script><script src="pflege.js"></script><script src="abgleich.js"></script>
 <div id="ck-modal"><div></div></div>
 <div id="fp-modal"><div></div></div>
 <div id="st-modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:99;align-items:center;justify-content:center"><div style="background:#fff;border-radius:10px;padding:20px 22px;max-width:420px;width:90%;box-shadow:0 8px 30px rgba(0,0,0,.3)"><b style="font-size:1.1em">Änderungen speichern?</b><p style="margin:10px 0 16px">Du hast auf dieser Seite Daten geändert. Möchtest du sie speichern?</p><div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end"><button id="st-m-cancel">Abbrechen</button><button id="st-m-disc">Nicht speichern</button><button class="p" id="st-m-save">Speichern</button></div></div></div>

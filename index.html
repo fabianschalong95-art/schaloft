@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <title>SchaLoft</title>
 <meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-4PGaZy3plUVBosSuI06Q2W1cPHZRQ3JhYnXtFZVy2I8=' 'sha256-2sxplq7sDCjWiiB2oLUg09auieic7CXvVNCLCMWJf80=' 'sha256-vnf/Cxu6L4f0223eoMfPaMa4ZIbF95zRfsLoconbATU='; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' blob:; frame-src 'self' blob: data:; object-src 'none'; base-uri 'none'; form-action 'none'; connect-src 'self' data: blob: https://www.googleapis.com https://oauth2.googleapis.com https://gmail.googleapis.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-4PGaZy3plUVBosSuI06Q2W1cPHZRQ3JhYnXtFZVy2I8=' 'sha256-2sxplq7sDCjWiiB2oLUg09auieic7CXvVNCLCMWJf80=' 'sha256-XlTq5i5UvcTPmz8CssTF8TktmvE9kpYsRkfGlAyDLds='; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' blob:; frame-src 'self' blob: data:; object-src 'none'; base-uri 'none'; form-action 'none'; connect-src 'self' data: blob: https://www.googleapis.com https://oauth2.googleapis.com https://gmail.googleapis.com">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><meta name="theme-color" content="#1d4ed8"><meta name="apple-mobile-web-app-title" content="SchaLoft">
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%3E%3Cdefs%3E%3ClinearGradient%20id='g'%20x1='0'%20y1='0'%20x2='1'%20y2='1'%3E%3Cstop%20offset='0'%20stop-color='%233b82f6'/%3E%3Cstop%20offset='1'%20stop-color='%231d4ed8'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect%20width='32'%20height='32'%20rx='9'%20fill='url%28%23g%29'/%3E%3Cpath%20d='M7%2016.5%2016%208.5l9%208'%20fill='none'%20stroke='white'%20stroke-width='2.4'%20stroke-linecap='round'%20stroke-linejoin='round'/%3E%3Cpath%20d='M10.5%2015.5V23h11v-7.5'%20fill='none'%20stroke='white'%20stroke-width='2.2'%20stroke-linecap='round'%20stroke-linejoin='round'/%3E%3Crect%20x='14'%20y='17.5'%20width='4'%20height='5.5'%20rx='1'%20fill='white'%20opacity='.9'/%3E%3C/svg%3E">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -739,7 +739,7 @@ main{padding-bottom:96px!important}#lk-btn{bottom:74px!important}#pdf-toast,#sv-
 <a class="tile" href="#vi" data-go="vi"><b>Verbrauchsinformation</b><span>Monatliche Information zu Heizung und Wasser</span></a>
 <a class="tile" href="#backup" data-go="backup"><b>Einstellungen</b><span>Google Drive, Geräte, Sicherung und Sperre</span></a>
 </div>
-<p class="note" id="s-ver" style="margin:14px 0 0">SchaLoft V4.5<span id="web-ver"></span></p>
+<p class="note" id="s-ver" style="margin:14px 0 0">SchaLoft V5.0<span id="web-ver"></span></p>
 <section id="s-objs" style="display:none!important"><h2>Objekte</h2><div id="s-objlist"></div></section>
 </div>
 
@@ -3523,7 +3523,7 @@ function wartNext(w){const fx=pDate(w.nxt);if(fx)return fx;const d=pDate(w.last)
 function wartDone(w){const f=pDate(w.nxt),heute=w.last===tdyISO();w.last=tdyISO();const m=Math.round(Number(String(w.intv).replace(',','.'))*12),td=dayStart();if(!f)return;if(!(m>0)){w.nxt='';return}
  if(f>td&&(heute||f>addDaysD(td,Math.round(m*15.2))))return;let k=1;while(addMonthsD(f,m*k)<=td)k++;w.nxt=isoD(addMonthsD(f,m*k))}
 function wartEvents(){const o=cur();if(!o.wart)return[];wartFix(o);return o.wart.filter(w=>w.on&&wartNext(w)).map(w=>({date:isoD(wartNext(w)),title:'Fällig: '+w.name,rep:'none',unit:''}))}
-const _ae3=autoEvents;autoEvents=function(){return _ae3().concat(wartEvents(),rgEvents(),rpaEvents())};
+const _ae3=autoEvents;autoEvents=function(){return _ae3().concat(wartEvents(),rgEvents(),rpaEvents(),window.vtrEvents?vtrEvents():[])};
 function wartRender(){const e=$('wt-list');if(!e)return;const o=cur(),W=wartInit(o),td=dayStart();
  e.innerHTML=W.map((w,i)=>{const n=wartNext(w),dd=n?Math.round((n-td)/864e5):null,st=!w.on?'':!n?'Datum der letzten Durchführung eintragen':dd<0?'überfällig seit '+(-dd)+' Tagen':dd<=60?'fällig in '+dd+' Tagen':'in Ordnung';
   const iv=(WIV.find(x=>Number(x[0].replace(',','.'))===Number(String(w.intv).replace(',','.')))||['','alle '+String(w.intv).replace('.',',')+' Jahre'])[1],b=!w.on?['e','Aus']:!n?['v','Datum fehlt']:dd<0?['x','Überfällig']:dd<=60?['v',dd===0?'Heute fällig':dd===1?'Morgen fällig':'In '+dd+' Tagen']:['','In Ordnung'];
@@ -3799,7 +3799,7 @@ function pdfToast(nm,url,path){let e=$('pdf-toast');if(!e){e=document.createElem
 function pdfOffer(nm,blob){if(PDFU){try{URL.revokeObjectURL(PDFU)}catch(x){}}PDFU=URL.createObjectURL(blob);
  let path='';try{const a=(cur().akte||[]).slice().reverse().find(x=>x.name===nm);if(a)path=a.pfad}catch(x){}
  pdfToast(nm,PDFU,path);
- if(fCfg().pdfopen!==false){try{if(path&&FD&&FD.shell&&FD.shell.openPath){FD.shell.openPath(path).catch(()=>{})}else window.open(PDFU,'_blank')}catch(x){}}}
+ if(fCfg().pdfopen!==false&&!window.__pdfStill){try{if(path&&FD&&FD.shell&&FD.shell.openPath){FD.shell.openPath(path).catch(()=>{})}else window.open(PDFU,'_blank')}catch(x){}}}
 const _sbPdf=saveBlob;
 saveBlob=async function(nm,blob){const r=await _sbPdf(nm,blob);try{if(/\.pdf$/i.test(String(nm))&&blob)pdfOffer(nm,blob)}catch(e){}return r};
 document.addEventListener('click',async e=>{const t=e.target;if(!t||!t.dataset)return;if(t.dataset.pdfx){$('pdf-toast').style.display='none'}else if(t.dataset.pdfshow&&FD&&FD.shell){try{await FD.shell.showItemInFolder(t.dataset.pdfshow)}catch(x){}}});
@@ -4761,7 +4761,7 @@ function mxSet(h,L){MX[h]=L&&L.length?L:null;mxDraw(h)}
 function mxDraw(h){const e=$('mx-'+h);if(e)e.innerHTML=mxHtml(h)}
 function mxHtml(h){return MX[h]?`<div class="mxc" data-mxc="${h}">${MX[h].map((m,k)=>{const a=h+'-'+k,f=(n,l,p)=>`<label for="mx-${a}${n}">${l}</label>`;return `<div class="rpam"><b>${esc([m.wo,m.ten].filter(Boolean).join(', '))}</b>${m.st==='ok'?`<p class="note">✓ ${m.ext?'Als gesendet eingetragen':'Gesendet'}: ${esc(m.to)}.</p>`:`${m.warn?`<p class="note" style="color:var(--bad)">${esc(m.warn)}</p>`:''}
  ${f('to','An')}<input id="mx-${a}to" data-mxf="to" data-mx="${a}" inputmode="email" value="${esc(m.to)}" placeholder="E-Mail-Adresse fehlt in den Stammdaten">${f('sub','Betreff')}<input id="mx-${a}sub" data-mxf="sub" data-mx="${a}" value="${esc(m.sub)}">${f('txt','Text')}<textarea id="mx-${a}txt" data-mxf="txt" data-mx="${a}" rows="12">${esc(m.txt)}</textarea>
- ${m.pdf?`<p class="note"><b>Zum Anhängen gespeichert:</b> ${esc(m.pdf)}. Zieh die Datei in Gmail in den Entwurf, die App kann sie nicht selbst anhängen.</p>`:''}
+ ${m.pdf?`<p class="note"><b>Anhang:</b> ${esc(m.pdf)}. ${m.anh?'Bei „Mail senden“ hängt das PDF schon an. Bei „In Gmail öffnen“ musst du es selbst anhängen.':'Zieh die Datei in Gmail in den Entwurf.'}</p>${m.anh?`<div class="nwb"><a class="lbtn" href="${m.anh.url}" target="_blank" rel="noopener">PDF ansehen</a></div>`:''}`:''}
  <div class="nwb">${m.send?`<button data-mxsend="${a}"${MXB.on?' disabled':''}>${m.st==='…'?'Wird gesendet …':'Mail senden'}</button>`:''}<a class="lbtn" data-mxgm="${a}" href="${esc(rpaUrl(m))}" target="_blank" rel="noopener noreferrer">In Gmail öffnen</a><button data-mxtx="${a}">Text kopieren</button></div><div data-mxinfo="${a}">${mxInfo(m,a)}</div>`}</div>`}).join('')}<div class="nwb"><button data-mxzu="${h}"${MXB.on?' disabled':''}>Schließen</button></div></div>`:''}
 function mxInfo(m,a){return (m.err?`<p class="note" style="color:var(--bad)" role="alert">${esc(m.err)}</p>`:'')+(m.info?`<p class="note" role="status">${esc(m.info)}</p>`:'')+(m.lk?`<div class="hint w" style="margin:10px 0"><b>Gmail hat sich nicht geöffnet?</b> Kopiere den Link und füge ihn im Browser oben in die Adresszeile ein.<div class="nwb"><button data-mxlk="${a}">Link kopieren</button></div></div>`:'')+(m.lk&&m.done?`<div class="nwb"><button data-mxok="${a}">Ich habe sie gesendet, eintragen</button></div>`:'')}
 const mxOf=a=>{const i=a.lastIndexOf('-'),h=a.slice(0,i);return {h,m:MX[h]&&MX[h][+a.slice(i+1)]}};
@@ -4770,7 +4770,7 @@ function mxShow(a,m){const e=document.querySelector('[data-mxinfo="'+a+'"]');if(
 function mxAlt(h,m){if(!m.chk||m.chk()===m.chk0)return false;mxSet(h,null);const e=$('mx-'+h);if(e)e.innerHTML='<div class="hint w">Die Zahlen haben sich inzwischen geändert. Erstelle PDF und Mail bitte neu.</div>';return true}
 async function mxSend(a){const {h,m}=mxOf(a);if(!m||MXB.on||m.st==='ok')return;const to=rpaCheck(m);if(!to){mxShow(a,m);return}MXB.on=true;m.st='…';mxDraw(h);
  try{const c=await gdMcp();if(!c){m.st='';m.err='Die Gmail-Verbindung ist hier nicht verfügbar. Die Mail wurde nicht gesendet. Nimm „In Gmail öffnen“.';return}
-  await c.callTool('Gmail','send_message',{to,subject:m.sub.trim(),body:m.txt});gmS().on=true;mxOk(m,to)}
+  await c.callTool('Gmail','send_message',{to,subject:m.sub.trim(),body:m.txt,anh:m.anh?[m.anh]:[]});gmS().on=true;mxOk(m,to)}
  catch(e){m.st='';m.err=rpaErr(e)}finally{MXB.on=false;mxDraw(h)}}
 function mxOk(m,to){m.st='ok';m.to=to.join(', ');if(m.done)m.done(m.to)}
 document.addEventListener('input',e=>{const d=e.target&&e.target.dataset;if(!d||!d.mxf)return;const {m}=mxOf(d.mx);if(!m)return;m[d.mxf]=e.target.value;const g=document.querySelector('[data-mxgm="'+d.mx+'"]');if(g)g.href=rpaUrl(m);
@@ -5081,10 +5081,11 @@ RENDER.zahl=function(){RENDER.fin()};
    Sammelt, was die App beim Ablegen notiert hat: Mieterakte, Fotos, Rechnungen, Tickets, Reparaturen, Vorräte. Nur Anzeige, es wird nichts verschoben. */
 const DOK=x=>({Rechnung:'Rechnungen','Übergabe':'Protokolle'})[x]||'Zählerfotos',dkDisk=p=>/^~|^[A-Za-z]:|^\//.test(String(p||''))&&!/^Download:/.test(String(p||'')),dkName=p=>String(p||'').replace(/^Download:\s*/,'').split(/[\\/]/).pop();
 function dkAll(){const o=cur(),L=[],seen=new Set(),add=(t,unit,kat,pfad,x)=>{if(!pfad||seen.has(pfad))return;seen.add(pfad);t=String(t||'');L.push(Object.assign({t,unit:unit||'Haus',kat,pfad,name:dkName(pfad),disk:dkDisk(pfad),jahr:t.slice(0,4)},x))},un=u=>u==='haus'||u===''||u==null?'Haus':(o.units[+u]||{}).n||'Haus';
- (o.akte||[]).forEach(x=>add(x.t,x.unit,x.kat,x.pfad));
+ (o.akte||[]).forEach(x=>add(x.t,x.unit,x.kat,x.pfad,x.mail?{info:'Gemailt am '+deDate(x.mail.d)+' an '+x.mail.an}:{}));
  const names=o.units.map(u=>u.n);(o.fotos||[]).forEach(x=>{const k=DOK(x.art);add(x.t,names.includes(x.wo)?x.wo:'Haus',k,x.pfad,{jahr:String(x.jahr||String(x.t||'').slice(0,4)),info:k==='Rechnungen'?[x.wo,P(x.wert)?fe(P(x.wert)):''].filter(Boolean).join(', '):[x.art,x.pos].filter(Boolean).join(', ')})});
  [o.nk].concat((o.jarch||[]).map(a=>a.nk)).filter(Boolean).forEach(n=>(n.costs||[]).forEach(c=>(c.belege||[]).concat(c.datei?[{pfad:c.datei,d:c.d}]:[]).forEach(b=>add(b.t||b.d||c.d,'Haus','Rechnungen',b.pfad,{jahr:String(n.year||''),info:c.n}))));
  (o.tickets||[]).forEach(t=>(t.fotos||[]).forEach(f=>add(t.date,un(t.unit),'Tickets',f.pfad,{info:'Ticket '+(t.nr||'')+': '+t.titel})));
+ (o.vtr||[]).forEach(v=>(v.pf||[]).forEach(f=>add(f.t,'Haus','Verträge',f.pfad,{info:[v.art,v.name].filter(Boolean).join(', ')})));
  (o.repairs||[]).forEach(r=>[].concat(r.fotos||[],r.rech||[]).forEach(f=>f&&add(r.date,un(r.unit),'Reparaturen',f.pfad,{info:r.desc})));
  (o.vr||[]).forEach(v=>{(v.kauf||[]).forEach(k=>(k.pf||[]).forEach(p=>add(k.d,'Haus','Rechnungen',p.pfad,{info:v.n})));Object.keys(v.end||{}).forEach(y=>((v.end[y]||{}).pf||[]).forEach(p=>add(y+'-12-31','Haus','Vorräte',p.pfad,{jahr:y,info:'Bestand '+v.n})))});
  return L.sort((a,b)=>b.t.localeCompare(a.t))}
@@ -5218,7 +5219,7 @@ window.__v16=true;try{syncUnits();calc()}catch(e){console.error(e)}
  pop.addEventListener('click',e=>{e.stopPropagation();const b=e.target.closest('[data-si]');if(b&&!b.disabled)pick(+b.dataset.si)});
  window.addEventListener('scroll',e=>{if(sel&&!(e.target instanceof Node&&pop.contains(e.target)))close()},true);window.addEventListener('resize',()=>close());window.addEventListener('blur',()=>close());window.addEventListener('hashchange',()=>close())})();
 </script>
-<script src="anmeldung.js"></script><script src="verschluesselung.js"></script><script src="mail.js"></script><script src="kalender.js"></script><script src="datum.js"></script><script src="abgleich.js"></script>
+<script src="anmeldung.js"></script><script src="verschluesselung.js"></script><script src="mail.js"></script><script src="kalender.js"></script><script src="vertraege.js"></script><script src="datum.js"></script><script src="abgleich.js"></script>
 <div id="ck-modal"><div></div></div>
 <div id="fp-modal"><div></div></div>
 <div id="st-modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:99;align-items:center;justify-content:center"><div style="background:#fff;border-radius:10px;padding:20px 22px;max-width:420px;width:90%;box-shadow:0 8px 30px rgba(0,0,0,.3)"><b style="font-size:1.1em">Änderungen speichern?</b><p style="margin:10px 0 16px">Du hast auf dieser Seite Daten geändert. Möchtest du sie speichern?</p><div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end"><button id="st-m-cancel">Abbrechen</button><button id="st-m-disc">Nicht speichern</button><button class="p" id="st-m-save">Speichern</button></div></div></div>

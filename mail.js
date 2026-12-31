@@ -21,12 +21,15 @@ const T={
   return {threads:out,nextPageToken:l.nextPageToken}},
  get_message:async a=>{const m=await W.g.jget(B+'/messages/'+a.messageId+'?format=full'),t=teile(m.payload);AN={msg:a.messageId,L:t.an};return Object.assign(form(m),{plaintextBody:t.plain.trim()?t.plain:rein(t.html),attachments:t.an.map(x=>x.name)})},
  send_message:async a=>{try{await W.g.token()}catch(e){throw err(e.code==='auth'?'needs_reauth':'vorher_offline')}
-  await W.g.api(B+'/messages/send',{method:'POST',einmal:true,headers:{'Content-Type':'application/json'},body:JSON.stringify({raw:mime(a)})});return {}}};
+  const an=[];for(const x of a.anh||[])an.push({name:x.name,u:new Uint8Array(await x.blob.arrayBuffer())});if(an.reduce((s,x)=>s+x.u.length,0)>3e6)throw err('zu_gross');
+  await W.g.api(B+'/messages/send',{method:'POST',einmal:true,headers:{'Content-Type':'application/json'},body:JSON.stringify({raw:mime(a,an)})});return {}}};
 /* ---- Senden ---- */
 const zeile=x=>String(x||'').replace(/[\r\n]+/g,' ').trim();
 function betreff(t){t=zeile(t);if(/^[\x20-\x7e]*$/.test(t)&&t.length<60)return t;const R=[];let s='';for(const c of t){if(utf(s+c).length>42){R.push(s);s=''}s+=c}if(s)R.push(s);return R.map(x=>'=?UTF-8?B?'+b64(utf(x))+'?=').join('\r\n ')}
-function mime(a){const adr=l=>(l||[]).map(zeile).filter(Boolean).join(',\r\n '),H=['To: '+adr(a.to)];if(a.bcc&&a.bcc.length)H.push('Bcc: '+adr(a.bcc));
- H.push('Subject: '+betreff(a.subject),'MIME-Version: 1.0','Content-Type: text/plain; charset=UTF-8','Content-Transfer-Encoding: base64','',b64(utf(String(a.body||'').replace(/\r?\n/g,'\r\n'))).replace(/.{76}/g,'$&\r\n'));
+function mime(a,an){const adr=l=>(l||[]).map(zeile).filter(Boolean).join(',\r\n '),H=['To: '+adr(a.to)];if(a.bcc&&a.bcc.length)H.push('Bcc: '+adr(a.bcc));
+ const um=u=>b64(u).replace(/.{76}/g,'$&\r\n'),T=['Content-Type: text/plain; charset=UTF-8','Content-Transfer-Encoding: base64','',um(utf(String(a.body||'').replace(/\r?\n/g,'\r\n')))];
+ H.push('Subject: '+betreff(a.subject),'MIME-Version: 1.0');if(!an.length)H.push(...T);else{const g='schaloft'+Date.now()+Math.random().toString(36).slice(2);H.push('Content-Type: multipart/mixed; boundary="'+g+'"','','--'+g,...T);
+  for(const x of an){const n=zeile(x.name).replace(/"/g,''),e=n.normalize('NFKD').replace(/[\u0300-\u036f]/g,'').replace(/ß/g,'ss').replace(/[^\x20-\x7e]/g,'_');H.push('--'+g,'Content-Type: application/pdf; name="'+e+'"','Content-Transfer-Encoding: base64','Content-Disposition: attachment; filename="'+e+'"; filename*=UTF-8\'\''+encodeURIComponent(n).replace(/[\'()*]/g,c=>'%'+c.charCodeAt(0).toString(16)),'',um(x.u))}H.push('--'+g+'--','')}
  return b64(utf(H.join('\r\n'))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
 W.mail=async(t,a)=>{if(!W.on||!W.gmail())throw err('server_not_connected');if(!T[t])throw err('not_in_manifest');
  try{const r=await T[t](a||{});if(W.gmAus){W.gmAus=false;zeig()}return {payload:r}}catch(e){if(e.code==='aus'){W.gmAus=true;zeig()}throw e}};
@@ -44,9 +47,14 @@ const _note=gmNote;gmNote=async id=>{const m=(GMX.list||[]).find(x=>x.id===id),k
  if(k.id!==APP.cur){gmMsg(ms+' Die Anhänge findest du in Gmail, das Ticket gehört zu einem anderen Objekt.');return}
  const o=cur();gmMsg(ms+' Anhänge werden geladen …');const r=await laden(id);let x='';if(r.L.length)try{x=' '+tkAnz(r.L)+' '+await tkFsave(o,k.t,r.L)+'.'}catch(e){r.bad+=r.L.length}if(PG==='tk'&&cur()===o)tkRender();gmMsg(ms+x+schlecht(r.bad))};
 /* ---- Meldungen und Knöpfe ---- */
-const TXT={server_not_connected:'Gmail ist auf diesem Gerät noch nicht verbunden. Klicke unter Einstellungen, „Google Drive und Geräte“ auf „Gmail verbinden“.',needs_reauth:'Die Google-Anmeldung ist abgelaufen. Melde dich neu an.',auth:'Die Google-Anmeldung ist abgelaufen. Melde dich neu an.',aus:'Die Gmail API ist in deinem Google-Projekt noch nicht aktiviert. Den Link dazu findest du unter Einstellungen, „Google Drive und Geräte“.',not_granted:'Google hat den Zugriff auf Gmail nicht erlaubt. Verbinde Gmail neu und setze dabei alle Haken.',rate_limited:'Gerade sind zu viele Abfragen unterwegs. Warte kurz und versuche es erneut.',offline:'Gmail ist gerade nicht erreichbar. Prüfe deine Internetverbindung und versuche es noch einmal.',vorher_offline:'Gerade offline.',adresse:'Gmail hat die Mail abgelehnt. Prüfe die E-Mail-Adresse.'};
+const TXT={server_not_connected:'Gmail ist auf diesem Gerät noch nicht verbunden. Klicke unter Einstellungen, „Google Drive und Geräte“ auf „Gmail verbinden“.',needs_reauth:'Die Google-Anmeldung ist abgelaufen. Melde dich neu an.',auth:'Die Google-Anmeldung ist abgelaufen. Melde dich neu an.',aus:'Die Gmail API ist in deinem Google-Projekt noch nicht aktiviert. Den Link dazu findest du unter Einstellungen, „Google Drive und Geräte“.',not_granted:'Google hat den Zugriff auf Gmail nicht erlaubt. Verbinde Gmail neu und setze dabei alle Haken.',rate_limited:'Gerade sind zu viele Abfragen unterwegs. Warte kurz und versuche es erneut.',offline:'Gmail ist gerade nicht erreichbar. Prüfe deine Internetverbindung und versuche es noch einmal.',vorher_offline:'Gerade offline.',zu_gross:'Das PDF ist zu groß für den Versand aus der App. Nimm „In Gmail öffnen“ und häng es dort an.',adresse:'Gmail hat die Mail abgelehnt. Prüfe die E-Mail-Adresse.'};
 gmErr=e=>TXT[e&&e.code]||'Gmail hat nicht geantwortet. Versuche es gleich noch einmal.';
 rpaErr=e=>{const c=e&&e.code;return c&&TXT[c]&&c!=='offline'?TXT[c]+' Die Mail wurde nicht gesendet.':'Unklar, ob die Mail raus ist. Schau in Gmail unter „Gesendet“ nach, bevor du sie noch einmal sendest.'};
+/* Abrechnung und Schreiben: das eben erstellte PDF an den Entwurf hängen und nach dem Senden in der Mieterakte vermerken */
+let pdfs={};const _sb=saveBlob;saveBlob=async function(nm,b){if(window.__pdfStill&&/\.pdf$/i.test(String(nm)))pdfs[nm]=b;return _sb(nm,b)};
+const _mx=mxSet;mxSet=function(h,M){(MX[h]||[]).forEach(m=>{if(m.anh)URL.revokeObjectURL(m.anh.url)});(M||[]).forEach(m=>{const b=m.pdf&&pdfs[m.pdf];if(!b)return;m.anh={name:m.pdf,blob:b,url:URL.createObjectURL(b)};m.send=true;const o=cur();
+  m.done=an=>{const x=(o.akte||[]).slice().reverse().find(y=>y.name===m.pdf);if(x){x.mail={d:tdyISO(),an};save()}}});return _mx(h,M)};
+const still=f=>async function(){pdfs={};window.__pdfStill=true;try{return await f.apply(this,arguments)}finally{window.__pdfStill=false;pdfs={}}};ltMail=still(ltMail);nkMail=still(nkMail);
 const link=()=>'https://console.cloud.google.com/apis/library/gmail.googleapis.com?project='+((/^\d+/.exec((W.cfg()||{}).cid||'')||[''])[0]);
 W.mailHtml=()=>!W.on?'<p class="note" style="margin-top:0">Verbinde zuerst Google Drive in den Einstellungen, danach geht es auch mit Gmail.</p>'
  :W.gmail()&&!W.gmAus?''

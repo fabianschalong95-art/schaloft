@@ -739,7 +739,7 @@ main{padding-bottom:96px!important}#lk-btn{bottom:74px!important}#pdf-toast,#sv-
 <a class="tile" href="#vi" data-go="vi"><b>Verbrauchsinformation</b><span>Monatliche Information zu Heizung und Wasser</span></a>
 <a class="tile" href="#backup" data-go="backup"><b>Einstellungen</b><span>Google Drive, Geräte, Sicherung und Sperre</span></a>
 </div>
-<p class="note" id="s-ver" style="margin:14px 0 0">SchaLoft V4.3<span id="web-ver"></span></p>
+<p class="note" id="s-ver" style="margin:14px 0 0">SchaLoft V4.4<span id="web-ver"></span></p>
 <section id="s-objs" style="display:none!important"><h2>Objekte</h2><div id="s-objlist"></div></section>
 </div>
 
@@ -5218,7 +5218,7 @@ window.__v16=true;try{syncUnits();calc()}catch(e){console.error(e)}
  pop.addEventListener('click',e=>{e.stopPropagation();const b=e.target.closest('[data-si]');if(b&&!b.disabled)pick(+b.dataset.si)});
  window.addEventListener('scroll',e=>{if(sel&&!(e.target instanceof Node&&pop.contains(e.target)))close()},true);window.addEventListener('resize',()=>close());window.addEventListener('blur',()=>close());window.addEventListener('hashchange',()=>close())})();
 </script>
-<script src="anmeldung.js"></script><script src="verschluesselung.js"></script><script src="mail.js"></script><script src="abgleich.js"></script>
+<script src="anmeldung.js"></script><script src="verschluesselung.js"></script><script src="mail.js"></script><script src="kalender.js"></script><script src="abgleich.js"></script>
 <div id="ck-modal"><div></div></div>
 <div id="fp-modal"><div></div></div>
 <div id="st-modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:99;align-items:center;justify-content:center"><div style="background:#fff;border-radius:10px;padding:20px 22px;max-width:420px;width:90%;box-shadow:0 8px 30px rgba(0,0,0,.3)"><b style="font-size:1.1em">Änderungen speichern?</b><p style="margin:10px 0 16px">Du hast auf dieser Seite Daten geändert. Möchtest du sie speichern?</p><div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end"><button id="st-m-cancel">Abbrechen</button><button id="st-m-disc">Nicht speichern</button><button class="p" id="st-m-save">Speichern</button></div></div></div>

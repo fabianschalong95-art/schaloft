@@ -2,8 +2,8 @@
    Wird vor der App geladen und stellt ihr die Schnittstelle bereit, die sie aus Claude kennt (window.claude.use). */
 (function(){
 'use strict';
-const CFG='web_cfg',TOK='web_tok',PK='web_pkce',ROOT='SchaLoft',SCOPE='https://www.googleapis.com/auth/drive.file';
-const U=Object.assign({auth:'https://accounts.google.com/o/oauth2/v2/auth',token:'https://oauth2.googleapis.com/token',api:'https://www.googleapis.com/drive/v3',up:'https://www.googleapis.com/upload/drive/v3'},window.__WEB_URLS||{});
+const CFG='web_cfg',TOK='web_tok',PK='web_pkce',ROOT='SchaLoft',SCOPE='https://www.googleapis.com/auth/drive.file',GSC=['https://www.googleapis.com/auth/gmail.readonly','https://www.googleapis.com/auth/gmail.send'];
+const U=Object.assign({auth:'https://accounts.google.com/o/oauth2/v2/auth',token:'https://oauth2.googleapis.com/token',api:'https://www.googleapis.com/drive/v3',up:'https://www.googleapis.com/upload/drive/v3',gmail:'https://gmail.googleapis.com/gmail/v1/users/me'},window.__WEB_URLS||{});
 const rd=k=>{try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}},wr=(k,v)=>{if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,JSON.stringify(v))};
 const err=(code,msg)=>{const e=new Error(msg||code);e.code=code;return e};
 const b64u=b=>btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
@@ -12,13 +12,17 @@ const W=window.WEB={state:'none',note:'',pending:0,last:0,on:false,cfg:()=>rd(CF
 const setState=(s,n)=>{W.state=s;W.note=n||'';W.emit()};
 
 /* ---- Einrichtung und Anmeldung ---- */
+/* Gmail nur, wenn es auf diesem Gerät ausdrücklich verbunden wurde (web_gm) */
+W.gmail=()=>{const t=rd(TOK);return !!(t&&t.sc&&GSC.every(x=>t.sc.includes(x)))};
+W.gmailAn=()=>{wr('web_gm',1);return W.login()};
+W.gmailAus=async()=>{wr('web_gm',null);await weg();return W.login()};
 W.setCfg=(cid,sec)=>{cid=String(cid||'').trim();sec=String(sec||'').trim();if(!/^[\w-]+\.apps\.googleusercontent\.com$/.test(cid))throw err('cfg','Die Client-ID endet auf „.apps.googleusercontent.com“. Kopiere sie bitte vollständig.');if(sec.length<10)throw err('cfg','Das Clientschlüssel-Feld ist leer oder unvollständig.');wr(CFG,{cid,sec})};
 W.pairLink=()=>{const c=rd(CFG);return c?redir()+'#koppeln='+btoa(JSON.stringify([c.cid,c.sec])).replace(/=+$/,''):''};
 W.pairRead=t=>{const m=String(t||'').match(/koppeln=([A-Za-z0-9+/]+)/);if(!m)throw err('cfg','Das ist kein Kopplungslink aus SchaLoft.');let a;try{a=JSON.parse(atob(m[1]))}catch(e){throw err('cfg','Der Kopplungslink ist unvollständig.')}W.setCfg(a[0],a[1])};
 W.login=async()=>{const c=rd(CFG);if(!c)throw err('cfg','Bitte zuerst die Zugangsdaten eintragen.');
  const v=b64u(crypto.getRandomValues(new Uint8Array(48))),st=b64u(crypto.getRandomValues(new Uint8Array(16))),ch=b64u(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(v)));
  wr(PK,{v,st,t:Date.now()});
- location.assign(U.auth+'?'+new URLSearchParams({client_id:c.cid,redirect_uri:redir(),response_type:'code',scope:SCOPE,access_type:'offline',prompt:'consent',state:st,code_challenge:ch,code_challenge_method:'S256'}))};
+ location.assign(U.auth+'?'+new URLSearchParams({client_id:c.cid,redirect_uri:redir(),response_type:'code',scope:[SCOPE].concat(rd('web_gm')?GSC:[]).join(' '),access_type:'offline',prompt:'consent',state:st,code_challenge:ch,code_challenge_method:'S256'}))};
 async function tokReq(p){const c=rd(CFG);if(!c)throw err('auth');let r;try{r=await fetch(U.token,{method:'POST',body:new URLSearchParams(Object.assign({client_id:c.cid,client_secret:c.sec},p))})}catch(e){throw err('offline')}
  let j={};try{j=await r.json()}catch(e){}if(!r.ok)throw err(r.status>=500||r.status===429?'offline':'auth',j.error_description||j.error||'HTTP '+r.status);return j}
 /* Rückkehr von Google: Code gegen Schlüssel tauschen */
@@ -27,14 +31,16 @@ async function back(){const q=new URLSearchParams(location.search);if(!q.has('co
  if(!p||p.st!==q.get('state')){W.loginErr='Die Anmeldung passt nicht zu dieser App. Bitte starte sie noch einmal.';return}
  try{const j=await tokReq({grant_type:'authorization_code',code:q.get('code'),code_verifier:p.v,redirect_uri:redir()});
   if(!String(j.scope||'').split(' ').includes(SCOPE)){W.loginErr='Der Haken für Google Drive hat gefehlt. Melde dich noch einmal an und setze ihn.';return}
+  const sc=GSC.filter(x=>String(j.scope).split(' ').includes(x));if(rd('web_gm')&&sc.length<GSC.length){wr('web_gm',null);W.loginErr='Google Drive ist verbunden, für Gmail fehlte aber ein Haken. Klicke noch einmal auf „Gmail verbinden“ und setze alle Haken.'}
   if(!j.refresh_token&&!(rd(TOK)||{}).rt){W.loginErr='Google hat keinen dauerhaften Zugang geschickt. Bitte melde dich noch einmal an.';return}
-  wr(TOK,{rt:j.refresh_token||rd(TOK).rt,at:j.access_token,exp:Date.now()+(j.expires_in-90)*1000});W.loginOk=true}
+  wr(TOK,{sc,rt:j.refresh_token||rd(TOK).rt,at:j.access_token,exp:Date.now()+(j.expires_in-90)*1000});W.loginOk=true}
  catch(e){W.loginErr=e.code==='offline'?'Google war nicht erreichbar. Bitte versuche es noch einmal.':'Google hat die Zugangsdaten abgelehnt ('+e.message+'). Prüfe Client-ID und Clientschlüssel.'}}
 let ref=null;
 async function token(force){const t=rd(TOK);if(!t)throw err('auth');if(!force&&t.at&&t.exp>Date.now())return t.at;
- if(!ref)ref=tokReq({grant_type:'refresh_token',refresh_token:t.rt}).then(j=>{wr(TOK,{rt:j.refresh_token||t.rt,at:j.access_token,exp:Date.now()+(j.expires_in-90)*1000});return j.access_token}).finally(()=>{ref=null});
+ if(!ref)ref=tokReq({grant_type:'refresh_token',refresh_token:t.rt}).then(j=>{wr(TOK,{sc:t.sc,rt:j.refresh_token||t.rt,at:j.access_token,exp:Date.now()+(j.expires_in-90)*1000});return j.access_token}).finally(()=>{ref=null});
  return ref}
-W.logout=async()=>{const t=rd(TOK);wr(TOK,null);if(t)try{await fetch('https://oauth2.googleapis.com/revoke',{method:'POST',body:new URLSearchParams({token:t.rt})})}catch(e){}location.reload()};
+const weg=async()=>{const t=rd(TOK);wr(TOK,null);if(t)try{await fetch('https://oauth2.googleapis.com/revoke',{method:'POST',body:new URLSearchParams({token:t.rt})})}catch(e){}};
+W.logout=async()=>{wr('web_gm',null);await weg();location.reload()};
 
 /* ---- Zugriff auf die Drive-Schnittstelle ---- */
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
@@ -42,9 +48,10 @@ async function api(url,o){o=o||{};let forced=false;for(let n=0;;n++){let r;const
   try{r=await fetch(url,{method:o.method||'GET',headers:Object.assign({Authorization:'Bearer '+at},o.headers||{}),body:o.body,signal:AbortSignal.timeout(o.ms||45000)})}catch(e){throw err('offline')}
   if(r.ok||r.status===308)return r;let j={};try{j=await r.json()}catch(e){}const why=((((j.error||{}).errors||[])[0])||{}).reason||'',msg=(j.error||{}).message||'HTTP '+r.status;
   if(r.status===401&&!forced){forced=true;await token(true);continue}
-  if((r.status===429||r.status>=500||/rateLimit/i.test(why))&&n<3){await wait(600*Math.pow(2,n)+Math.random()*300);continue}
+  if((r.status===429||r.status>=500||/rateLimit/i.test(why))&&n<3&&!(o.einmal&&r.status>=500)){await wait(600*Math.pow(2,n)+Math.random()*300);continue}
+  if(url.startsWith(U.gmail)&&r.status<500&&r.status!==401)throw err(/accessNotConfigured/.test(why)||/has not been used in project|is disabled/.test(msg)?'aus':r.status===429||/rateLimit|quota/i.test(why)?'rate_limited':r.status===403?'not_granted':r.status===400?'adresse':'http',msg);
   throw err(r.status===401?'auth':r.status===429||r.status>=500?'offline':/storageQuota/i.test(why)?'voll':r.status===409?'doppelt':r.status===404?'weg':'http',msg)}}
-const jget=async(u,o)=>(await api(u,o)).json();
+const jget=async(u,o)=>(await api(u,o)).json();W.g={api,jget,token,gmail:U.gmail};
 const F='id,name,mimeType,parents,size,modifiedTime,createdTime,webViewLink,appProperties',DIR='application/vnd.google-apps.folder';
 const jpost=(u,b,m)=>jget(u,{method:m||'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)});
 async function send(id,meta,data,mime){const m=id?'PATCH':'POST',u=U.up+'/files'+(id?'/'+id:'');
@@ -124,7 +131,7 @@ W.fs=fs;W.reindex=()=>index(0);
 
 /* ---- Ersatz für die Claude-Umgebung ---- */
 const listBk=async()=>{await index(0);const L=[];for(const f of IX.by.values())if(/^Hausverwaltung_(Backup|Auto)/.test(f.name))L.push({id:f.id,title:f.name,modifiedTime:f.modifiedTime,viewUrl:f.webViewLink});return L.sort((a,b)=>String(b.modifiedTime).localeCompare(String(a.modifiedTime)))};
-const mcp={callTool:async(s,t,a)=>{if(s!=='Google Drive'||!W.on)throw err('server_not_connected');
+const mcp={callTool:async(s,t,a)=>{if(s==='Gmail')return W.mail(t,a);if(s!=='Google Drive'||!W.on)throw err('server_not_connected');
  if(t==='search_files')return {payload:{files:(await listBk()).slice(0,a.pageSize||20)}};
  if(t==='create_file'){const dir=await ensure(['Backup']),f=await send(null,{name:a.title,parents:[dir]},new TextEncoder().encode(a.textContent).buffer,'application/json');ixAdd(f);return {payload:{id:f.id}}}
  if(t==='download_file_content')return {payload:await (await api(U.api+'/files/'+a.fileId+'?alt=media',{ms:180000})).text()};

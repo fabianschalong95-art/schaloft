@@ -40,7 +40,7 @@ async function token(force){const t=rd(TOK);if(!t)throw err('auth');if(!force&&t
  if(!ref)ref=tokReq({grant_type:'refresh_token',refresh_token:t.rt}).then(j=>{wr(TOK,{sc:t.sc,rt:j.refresh_token||t.rt,at:j.access_token,exp:Date.now()+(j.expires_in-90)*1000});return j.access_token}).finally(()=>{ref=null});
  return ref}
 const weg=async()=>{const t=rd(TOK);wr(TOK,null);if(t)try{await fetch('https://oauth2.googleapis.com/revoke',{method:'POST',body:new URLSearchParams({token:t.rt})})}catch(e){}};
-W.logout=async()=>{wr('web_gm',null);await weg();location.reload()};
+W.logout=async()=>{if(W.gerAus)await W.gerAus();wr('web_gm',null);wr(TOK,null);location.reload()};
 
 /* ---- Zugriff auf die Drive-Schnittstelle ---- */
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
@@ -127,7 +127,7 @@ W.data={
  load:async()=>{if(!dId)await dFind();if(!dId)throw err('weg');return (await api(U.api+'/files/'+dId+'?alt=media',{ms:180000})).json()},
  save:async(text,updated)=>{const d=new TextEncoder().encode(text).buffer,ap={schaloft:'daten',updated:String(updated),geraet:/iPhone|Android.*Mobile/.test(navigator.userAgent)?'Handy':/iPad|Android/.test(navigator.userAgent)||(navigator.maxTouchPoints>1&&/Mac/.test(navigator.platform))?'Tablet':'PC'};
   const f=await send(dId,dId?{appProperties:ap}:{name:DN,parents:[await rootId()],appProperties:ap},d,'application/json');dId=f.id}};
-W.fs=fs;W.reindex=()=>index(0);
+W.fs=fs;W.gerOrdner=()=>ensure(['Backup','Geraete']);W.reindex=()=>index(0);
 
 /* ---- Ersatz für die Claude-Umgebung ---- */
 const listBk=async()=>{await index(0);const L=[];for(const f of IX.by.values())if(/^Hausverwaltung_(Backup|Auto)/.test(f.name))L.push({id:f.id,title:f.name,modifiedTime:f.modifiedTime,viewUrl:f.webViewLink});return L.sort((a,b)=>String(b.modifiedTime).localeCompare(String(a.modifiedTime)))};

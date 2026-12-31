@@ -53,5 +53,6 @@ W.mailHtml=()=>!W.on?'<p class="note" style="margin-top:0">Verbinde zuerst Googl
  :W.gmAus?`<div class="hint w"><b>Noch ein Schritt bei Google:</b> Öffne die Seite, klicke auf „Aktivieren“ und warte ein paar Minuten.<div class="nwb"><a class="lbtn" href="${link()}" target="_blank" rel="noopener noreferrer">Gmail API aktivieren</a></div></div>`
  :`<div class="hint w"><b>Gmail ist auf diesem Gerät noch nicht verbunden.</b><br>1. Aktiviere einmalig die Gmail API in deinem Google-Projekt.<br>2. Klicke auf „Gmail verbinden“ und setze bei Google alle Haken.<div class="nwb"><a class="lbtn" href="${link()}" target="_blank" rel="noopener noreferrer">1. Gmail API aktivieren</a><button type="button" class="p" data-web="gmon">2. Gmail verbinden</button></div></div>`;
 function zeig(){const e=$('gm-con');if(!e)return;const h=W.mailHtml();if(e.dataset.h!==h){e.dataset.h=h;e.innerHTML=h}$('gm-get').parentElement.hidden=!(W.on&&W.gmail())}
+const st=document.createElement('style');st.textContent='.tkf .tkd{display:flex;align-items:flex-end;box-sizing:border-box;width:136px;height:96px;padding:40px 10px 8px;border:1px solid var(--line,#c9d3e6);border-radius:8px;overflow:hidden;overflow-wrap:anywhere;font-size:13px;line-height:1.25}';document.head.append(st);
 W.subs.push(zeig);W.ready.then(zeig);
 })();

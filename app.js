@@ -1793,11 +1793,15 @@ function renderIncAll(){const o=cur();o.units.forEach((u,i)=>{const e=$('inc-'+i
 const UF2=[['n','Wohnung (Bezeichnung)',''],['a','Wohnfläche (m²)','n'],['tenant','Mieter 1 (Vor- und Nachname)',''],['sx1','Anrede Mieter 1','sx'],['tenant2','Mieter 2 (optional, Vor- und Nachname)',''],['sx2','Anrede Mieter 2','sx'],['since','Mietbeginn','date'],['bis','Mietende / Auszug (leer = unbefristet)','date'],['mtyp','Mietart','sel'],['kalt','Kaltmiete monatlich (€)','n'],['lastInc','Letzte Mieterhöhung am (leer = noch nie, dann zählt der Mietbeginn)','date'],['idxBase','Indexstand bei Vertragsbeginn oder letzter Anpassung (VPI)','n','index'],['staffNext','Nächste Staffel am','date','staffel'],['kalt3','Kaltmiete vor drei Jahren (€, für die Kappungsgrenze)','n','normal'],['incAb','Erhöhung frühestens ab (leer = gesetzliche Frist, sonst zum Beispiel laut Mietvertrag)','date'],['nkv','Nebenkosten-Vorauszahlung monatlich (€)','n'],['garage','Garage / Stellplatz monatlich (€)','n'],['kueche','Küche / Einbauküche monatlich (€)','n'],['kaution','Kaution (€)','n'],['kautionDatum','Kaution erhalten am','date'],['tel','Telefon',''],['email','E-Mail','']];
 const MT=[['normal','Normale Miete (Vergleichsmiete, § 558)'],['index','Indexmiete (§ 557b)'],['staffel','Staffelmiete (§ 557a)']];
 
-const UG=[['Wohnung',['n','a']],['Mieter',['sx1','tenant','tel','email','sx2','tenant2'],'mt'],['Mietverhältnis',['since','bis','mtyp']],['Miete und Nebenkosten (monatlich)',['kalt','nkv','garage','kueche'],'sum'],['Mieterhöhung',['lastInc','idxBase','staffNext','kalt3','incAb'],'inc'],['Kaution',['kaution','kautionDatum']],['Sonstiges',['akte','note']]];
-const UFX={akte:['akte','Link zur Mieterakte (Cloud, https://)','lnk'],note:['note','Notiz','']};
+const UG=[['Wohnung',['n','a','stock']],['Mieter',['sx1','tenant','tel','email','sx2','tenant2'],'mt'],['Mietverhältnis',['since','bis','mtyp']],['Miete und Nebenkosten (monatlich)',['kalt','nkv','garage','kueche'],'sum'],['Mieterhöhung',['lastInc','idxBase','staffNext','kalt3','incAb'],'inc'],['Kaution',['kaution','kautionDatum']],['Sonstiges',['akte','note']]];
+const UFX={stock:['stock','Stockwerk (für das Haus auf der Startseite)','stk'],akte:['akte','Link zur Mieterakte (Cloud, https://)','lnk'],note:['note','Notiz','']};
 const UFL={kalt:'Kaltmiete (€)',nkv:'Nebenkosten-Vorauszahlung (€)',garage:'Garage / Stellplatz (€)',kueche:'Einbauküche (€)',lastInc:'Letzte Mieterhöhung am',idxBase:'Indexstand (VPI) bei Beginn',staffNext:'Nächste Staffel am',kalt3:'Kaltmiete vor 3 Jahren (€)',incAb:'Nicht vor (falls im Vertrag)',bis:'Mietende (leer = unbefristet)',akte:'Link zur Mieterakte (Cloud)'};
+/* Auswahl fürs Stockwerk. Ohne eigene Wahl gilt das Stockwerk aus dem Namen, und die erste Zeile sagt, welches das ist. */
+const STK=[['90','Dachgeschoss'],...[6,5,4,3,2,1].map(k=>[String(k),k+'. Obergeschoss']),['0','Erdgeschoss'],['-1','Untergeschoss']];
+function stockOpt(u){const s=stockwerk(u.n),a=STK.find(x=>x[0]===String(s));return [['',s===null?'Bitte wählen':(a?a[1]:s<0?-s+'. Untergeschoss':s+'. Obergeschoss')+' (erkannt)'],...STK].map(x=>`<option value="${x[0]}"${x[0]===String(u.stock||'')?' selected':''}>${x[1]}</option>`).join('')}
 function ufHtml(u,i,k,mt,lb){let f=UFX[k]||UF2.find(x=>x[0]===k);if(!f||(f[3]&&f[3]!==mt))return '';const full=f[1];lb=lb||UFL[k];if(lb)f=[f[0],lb,f[2],f[3]];
  if(f[2]==='sx')return `<div><label title="${esc(full)}">${f[1]}</label><select class="stm" data-su="${i}" data-f="${f[0]}">${SXO.map(s=>`<option value="${s[0]}"${(u[f[0]]||'')===s[0]?' selected':''}>${s[1]}</option>`).join('')}</select></div>`;
+ if(f[2]==='stk')return `<div><label>${f[1]}</label><select class="stm" data-su="${i}" data-f="stock">${stockOpt(u)}</select></div>`;
  if(f[2]==='sel')return `<div><label title="${esc(full)}">${f[1]}</label><select class="stm" data-su="${i}" data-f="${f[0]}">${MT.map(m=>`<option value="${m[0]}"${m[0]===mt?' selected':''}>${m[1]}</option>`).join('')}</select></div>`;
  if(f[2]==='lnk')return `<div><label title="${esc(full)}">${f[1]}</label><input class="stm lki" data-su="${i}" data-f="akte" value="${esc(u.akte)}" placeholder="https://"><a class="lkb" target="_blank" rel="noopener noreferrer">Öffnen</a></div>`;
  return `<div><label title="${esc(full)}">${f[1]}</label><input class="stm${f[2]==='n'?' n':''}" ${f[2]==='date'?'type="date" ':''}data-su="${i}" data-f="${f[0]}" value="${esc(u[f[0]])}"></div>`}
@@ -1815,6 +1819,7 @@ function uLive(i){const o=cur(),u=o.units[i];if(!u)return;const c=document.query
 document.addEventListener('input',e=>{const t=e.target;if(t&&t.classList&&t.classList.contains('stm')&&t.dataset.su!==undefined)setTimeout(()=>uLive(+t.dataset.su),0)});
 document.addEventListener('input',e=>{const t=e.target;if(!t.classList||!t.classList.contains('stm')||t.dataset.su===undefined)return;const f=t.dataset.f;
  if(f==='mtyp'){buildStammUnits();return}
+ if(f==='n')document.querySelectorAll(`select[data-su="${t.dataset.su}"][data-f=stock]`).forEach(x=>{x.innerHTML=stockOpt(Object.assign({},cur().units[+t.dataset.su],{n:t.value}))});
  if(['since','lastInc','idxBase','staffNext','kalt','kalt3','incAb','bis','tenant','a'].includes(f))renderIncAll()});
 function mkVals(x){const m=APP.mkt;document.querySelectorAll('.mkf').forEach(i=>{if(i!==x)i.value=i.dataset.k==='vgl'?cur().vgl||'':m[i.dataset.k]||''})}
 function renderMk(){renderHb();renderMp();mkVals()}
@@ -3347,8 +3352,8 @@ function stockwerk(name){const t=' '+String(name||'').toLowerCase().replace(/ß/
  const u=z('ug|untergeschoss',1);if(u)return -u;if(w('kg|keller|kellergeschoss|kellerwohnung|souterrain|tiefparterre'))return -1;
  if(w('eg|erdgeschoss|erdgeschosswohnung|parterre|hochparterre'))return 0;
  return z('og|obergeschoss|stock|stockwerk|etage',1)}
-/* Stockwerke von unten nach oben. Gleicher Stock steht nebeneinander, links vor rechts. Ohne Stockwerk im Namen zählt die Reihenfolge der Stammdaten. */
-function hausReihen(M){const se=x=>/links|\bli\b/i.test(x.n)?0:/rechts|\bre\b/i.test(x.n)?2:1,L=M.map((x,i)=>{const s=stockwerk(x.n);return {x,i,s:s===null?50+i/100:s}}).sort((a,b)=>a.s-b.s||se(a.x)-se(b.x)||a.i-b.i),R=[];
+/* Stockwerke von unten nach oben. Gleicher Stock steht nebeneinander, links vor rechts. Die Wahl in den Stammdaten (x.s) geht vor. Ohne Wahl und ohne Stockwerk im Namen zählt die Reihenfolge der Stammdaten. */
+function hausReihen(M){const se=x=>/links|\bli\b/i.test(x.n)?0:/rechts|\bre\b/i.test(x.n)?2:1,L=M.map((x,i)=>{const s=x.s?+x.s:stockwerk(x.n);return {x,i,s:s===null?50+i/100:s}}).sort((a,b)=>a.s-b.s||se(a.x)-se(b.x)||a.i-b.i),R=[];
  L.forEach((l,i)=>{if(i&&L[i-1].s===l.s)R[R.length-1].push(l.x);else R.push([l.x])});
  if(R.length<=5)return R;const sp=Math.ceil(M.length/5),K=[];for(let i=0;i<L.length;i+=sp)K.push(L.slice(i,i+sp).map(l=>l.x));return K}
 function hausBild(M){const R=hausReihen(M),st=R.length,W=96,rh=st>3?17:21,dh=26,hy=dh+st*rh+13;let f='',nr=0;

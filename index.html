@@ -40,7 +40,7 @@
 <a class="tile" href="#vi" data-go="vi"><b>Verbrauchsinformation</b><span>Monatliche Information zu Heizung und Wasser</span></a>
 <a class="tile" href="#backup" data-go="backup"><b>Einstellungen</b><span>Google Drive, Geräte, Sicherung und Sperre</span></a>
 </div>
-<p class="note" id="s-ver" style="margin:14px 0 0">SchaLoft V8.3<span id="web-ver"></span></p>
+<p class="note" id="s-ver" style="margin:14px 0 0">SchaLoft V8.4<span id="web-ver"></span></p>
 <section id="s-objs" style="display:none!important"><h2>Objekte</h2><div id="s-objlist"></div></section>
 </div>
 
@@ -472,8 +472,9 @@
 <div class="g"><div><label>Wohnung</label><select id="mw-u"></select></div></div>
 <p id="mw-prog" class="hint o" style="margin:8px 0"></p><div id="mw-list" class="akk" style="margin-top:14px"></div>
 <p style="margin:10px 0 0"><button id="mw-reset">Checkliste zurücksetzen</button></p></section>
-<section><h2>Wohnungsübergabe mit Zählerständen</h2>
-<p class="note" style="margin-top:0">Übergabeprotokoll bei Auszug, Einzug oder beidem, mit den Zählerständen am Übergabetag.</p>
+<section id="ub-sec"><h2>Übergabeprotokoll</h2>
+<p class="note" style="margin-top:0">Füll vor Ort alles hier aus. Danach lest ihr es gemeinsam und unterschreibt auf dem Gerät. Das PDF ist dann fertig. Jede Wohnung hat ihr eigenes Protokoll.</p>
+<h3 class="ue-t">1. Ausfüllen</h3>
 <div class="g">
 <div><label>Wohnung</label><select id="ubu"></select></div>
 <div><label>Art der Übergabe</label><select id="ubt"><option>Auszug</option><option>Einzug</option><option>Auszug und Einzug</option></select></div>
@@ -486,7 +487,8 @@
 <div style="display:none"><label>Link: Fotos der Übergabe</label><input id="ubl1" class="lki" placeholder="https://"><a class="lkb" target="_blank" rel="noopener noreferrer">Öffnen</a></div>
 <div style="display:none"><label>Link: Scan des unterschriebenen Protokolls</label><input id="ubl2" class="lki" placeholder="https://"><a class="lkb" target="_blank" rel="noopener noreferrer">Öffnen</a></div>
 </div>
-<div style="margin-top:10px"><label>Bemerkungen (erscheinen im Übergabeprotokoll)</label><input id="ubx"></div>
+<div id="ue-form" class="akk" style="margin-top:16px"></div>
+<div style="margin-top:10px"><label>Weitere Bemerkungen</label><textarea id="ubx" rows="2"></textarea></div>
 <div class="card" style="margin-top:10px"><h3 style="margin:0 0 6px;font-size:15px">Fotos bei der Übergabe</h3>
 <p class="note" style="margin-top:0">Mach die Fotos direkt mit der Kamera. Stell vorher ein, ob es ein Zählerfoto ist. <span class="kiui">Dann liest die KI den Stand ab und du prüfst ihn vor dem Übernehmen.</span><span class="kiaus">Dann trägst du den Stand darunter ein.</span> Alle Fotos kommen als Fotoanhang ins Protokoll. Die App legt sie zusätzlich im Ordner der Wohnung ab (Protokolle, Übergabe mit Datum).</p>
 <div style="max-width:340px"><label>Die nächsten Fotos sind</label><select id="ubh-mode"><option value="z">Zählerfoto mit Zählerstand</option><option value="a">Allgemeines Foto (Räume, Mängel, Schlüssel)</option></select></div>
@@ -494,12 +496,15 @@
 <video id="ubh-v" playsinline muted style="display:none;max-width:100%;max-height:300px;border-radius:8px"></video>
 <div id="ubh-prev" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px"></div><div id="ubz-list2"></div>
 <p style="margin:8px 0 0"><button id="ubh-save">Fotos jetzt im Ordner ablegen</button> <button id="ubh-clear">Alle Fotos verwerfen</button></p>
-<label style="display:flex;gap:8px;align-items:center;color:var(--tx);margin-top:8px"><input type="checkbox" id="ubh-auto" checked style="width:auto;min-width:0">Beim Erstellen des Protokolls die Fotos auch im Ordner ablegen</label>
+<label style="display:flex;gap:8px;align-items:center;color:var(--tx);margin-top:8px"><input type="checkbox" id="ubh-auto" checked style="width:auto;min-width:0">Beim Speichern des fertigen PDFs die Fotos auch im Ordner ablegen</label>
 <div id="ubh-msg" class="hint w" style="display:none;margin-top:8px"></div></div>
 <div style="margin-top:10px"><label>Weitere Fotos aus Dateien (nur für den Fotoanhang)</label><input type="file" id="ubfoto" accept="image/*" multiple></div>
 <p class="note" id="ubfn"></p>
-<p style="margin:10px 0 0"><button class="p" id="ubpdf">Wohnungsübergabeprotokoll (komplett)</button></p>
-<p class="note" id="ubmsg">Links nur mit https://. Das Protokoll ist mehrseitig mit Beteiligten, Zählern, Schlüsseln, Räumen, Ausstattung, Renovierung, Mängeln, Kaution und Unterschriften. Leere Felder werden als Schreiblinien gedruckt, du kannst es vor Ort ausfüllen.</p>
+<h3 class="ue-t">2. Lesen und unterschreiben</h3>
+<div class="hint o" id="ue-hint"></div><p class="note" id="ue-sm" role="status"></p>
+<div class="nwb"><button class="p" id="ue-auf">Protokoll lesen und unterschreiben</button><button id="ue-leer">Neues Protokoll beginnen</button></div>
+<p class="note" id="ubmsg" role="status"></p>
+<p class="note">Lieber auf Papier? <button id="ubpdf">Leeren Vordruck speichern</button></p>
 </section>
 </div>
 </main>

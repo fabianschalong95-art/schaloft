@@ -1,11 +1,11 @@
 /* SchaLoft Web: Kontakte (N5), Haus und Notfall mit Energieausweis, Schlüsseln und Notfallmappe (G5, G6),
-   Unterschrift im Übergabeprotokoll (N2), QR-Code für Überweisungen (N3), Beträge nach Zeilen der Anlage V (N4), Rendite und Leerstand (N6).
+   QR-Code für Überweisungen (N3), Beträge nach Zeilen der Anlage V (N4), Rendite und Leerstand (N6).
    APP.kon: [{id,firma,name,gew,tel,mail,addr,note,not}], o.ea: {art,von,bis,wert,kl,tr,nr,pf}, o.sl: [{id,art,nr,anz,wer,seit}], o.nf: {wasser,gas,strom,heiz,sonst,vn,vt,vs,gn} */
 (function(){
 'use strict';
 const A=(o,k)=>o[k]=Array.isArray(o[k])?o[k]:[],s_=x=>String(x||'').trim(),kl=x=>s_(x).toLowerCase();
 const st=document.createElement('style');st.textContent=`#nav a.ni[data-go=kon]{--i:${skIcon("<path d='M5 4h4l2 5-2.500 1.500a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z'/>")}}#nav a.ni[data-go=haus]{--i:${skIcon("<circle cx='8' cy='15' r='4'/><path d='M11 12l8-8M16 7l3 3'/>")}}
-.ub-c{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;margin-top:10px}.ub-c canvas{display:block;width:100%;height:150px;background:#fff;border:1px dashed #98a2b3;border-radius:10px;touch-action:none;cursor:crosshair}.ub-c b{display:block;font-size:14px;margin-bottom:6px}.ub-c button{margin-top:6px}#pg-kon label,#pg-haus label{white-space:normal}#av-t table{min-width:0;width:100%}#av-t td,#av-t th{white-space:normal;overflow-wrap:break-word}#av-t td.n{white-space:nowrap}`;document.head.append(st);
+#pg-kon label,#pg-haus label{white-space:normal}#av-t table{min-width:0;width:100%}#av-t td,#av-t th{white-space:normal;overflow-wrap:break-word}#av-t td.n{white-space:nowrap}`;document.head.append(st);
 const inp=(a,k,l,v,t)=>{const id='hs-'+a.replace(/[^\w]/g,'')+k,at=`id="${id}" data-hs="${a}" data-f="${k}"`;return `<div${t==='lang'?' style="grid-column:1/-1"':''}><label for="${id}">${l}</label>${Array.isArray(t)?`<select ${at}>${(t.includes(v||'')||!v?t:[v].concat(t)).map(x=>`<option${x===(v||'')?' selected':''}>${esc(x)}</option>`).join('')}</select>`:t==='lang'?`<textarea ${at} rows="2">${esc(v||'')}</textarea>`:`<input ${at} value="${esc(v||'')}"${t==='n'?' class="n" inputmode="decimal"':t?` type="${t}"`:''}>`}</div>`};
 /* ---- Daten hinter data-hs: ea, nf (Objekt) oder kon:3, sl:2 (Liste) ---- */
 const ziel=a=>{const o=cur(),[k,i]=a.split(':');return i!==undefined?(k==='kon'?A(APP,'kon'):A(o,k))[+i]:o[k]=o[k]||{}};
@@ -73,7 +73,7 @@ document.addEventListener('click',async e=>{const t=e.target;if(!t||!t.dataset)r
  else if(t.id==='sl-add')neu('y',A(cur(),'sl'),{id:uid('sl'),art:'Haustür',wo:'Haus',anz:'1'},slZeig,'hs-sl');
  else if(t.dataset.kodel)confirm2(t,'Wirklich löschen?',()=>{const [k,i]=t.dataset.kodel.split(':');(k==='kon'?APP.kon:cur()[k]).splice(+i,1);akkDel(k==='kon'?'x':'y',+i);save();neuZ(k)});
  else if(t.id==='nf-pdf'){const m=$('nf-msg'),d=mappe($('nf-m').checked);if(!d){m.textContent='PDF-Bibliothek konnte nicht geladen werden.';return}const nm='Notfallmappe_'+fSafe(cur().name||'Haus')+'_'+tdyISO()+'.pdf';try{await saveBlob(nm,new Blob([d.output('arraybuffer')],{type:'application/pdf'}));m.textContent='PDF gespeichert: '+nm}catch(x){m.textContent='Speichern abgebrochen.'}}
- else if(t.dataset.ubleer!==undefined){delete US.d[t.dataset.ubleer];ubDraw()}
+
  else if(t.id==='av-pdf'){const L=Lt(),m=$('av-m');if(!L)return;const o=cur(),y=taxY();L.title('Anlage V '+y+': Hilfsübersicht');L.para((o.addr||o.name||'')+'. Erstellt am '+deDate(tdyISO())+'. '+AVT);avL().forEach(r=>{if(!r[2]){L.gap(2);L.para(r[1],true)}else L.row((r[0]?'Zeile '+r[0]+': ':'')+r[1],r[2],r[3])});try{const nm='Anlage_V_Zeilen_'+y+'_'+fSafe(o.name||'Haus')+'.pdf';await saveBlob(nm,new Blob([L.d.output('arraybuffer')],{type:'application/pdf'}));m.textContent='PDF gespeichert: '+nm}catch(x){m.textContent='Speichern abgebrochen.'}}});
 
 /* ===== N3 QR-Code für die Überweisung (GiroCode, EPC069-12, Version 002) =====
@@ -85,19 +85,6 @@ window.giroQr=(d,Rr,y,x)=>{try{const t=giroText(x);if(!t||!window.qrcode)return 
  const n=q.getModuleCount(),G=25,c=G/n,X=Rr-G,Y=y-4;d.setFillColor(0,0,0);for(let r=0;r<n;r++)for(let s=0;s<n;s++)if(q.isDark(r,s)){let e=s;while(e+1<n&&q.isDark(r,e+1))e++;d.rect(X+s*c,Y+r*c,(e-s+1)*c,c*1.02,'F');s=e}
  const f=d.getFontSize();d.setFont('helvetica','normal');d.setFontSize(7.5);d.text('Mit der Banking-App scannen',Rr,Y+G+3.2,{align:'right'});d.setFontSize(f);return Y+G+9}catch(e){console.warn(e);return 0}};
 
-/* ===== N2 Unterschrift mit dem Finger, nur im Übergabeprotokoll. Bleibt nur im Arbeitsspeicher. ===== */
-const US={d:{},s:''},UN=['Mieter (Auszug)','Mieter (Einzug)','Vermieter'],usSt=()=>JSON.stringify([APP.cur].concat(Object.keys(S).filter(k=>/^ub[a-z]$/.test(k)).sort().map(k=>S[k])));
-const UB=document.createElement('div');UB.className='card';UB.style.marginTop='10px';UB.innerHTML='<h3 style="margin:0 0 6px;font-size:15px">Auf dem Gerät unterschreiben</h3><p class="note" style="margin-top:0">Füll zuerst alles oben aus und lest es gemeinsam durch. Dann unterschreibt jeder mit Finger, Stift oder Maus. Räume, Schlüssel und Mängel, die du erst im fertigen PDF ankreuzt, sind nicht unterschrieben: Schreib sie vorher in die Bemerkungen. Mietverträge unterschreibst du weiter auf Papier.</p><p class="note" id="ub-sm" role="status"></p><div class="ub-c" id="ub-sc"></div>';$('ubpdf').parentElement.before(UB);
-function ubDraw(){const e=$('ub-sc'),a=S.ubt||'Auszug';e.innerHTML=[0,1,2].filter(k=>k===2||(k===0?a!=='Einzug':a!=='Auszug')).map(k=>`<div><b>${UN[k]}</b><canvas data-ubc="${k}" width="900" height="260" role="img" aria-label="Unterschriftsfeld ${UN[k]}"></canvas><button type="button" data-ubleer="${k}">Löschen</button></div>`).join('');
- e.querySelectorAll('canvas').forEach(c=>{const k=c.dataset.ubc,x=c.getContext('2d');x.lineWidth=5;x.lineCap=x.lineJoin='round';x.strokeStyle='#10204a';c.height=Math.round(900*150/(c.clientWidth||520));x.lineWidth=5;x.lineCap=x.lineJoin='round';x.strokeStyle='#10204a';if(US.d[k]){const i=new Image();i.onload=()=>x.drawImage(i,0,0,c.width,c.height);i.src=US.d[k].u}
-  let an=false,w=0;const p=v=>{const r=c.getBoundingClientRect();return [(v.clientX-r.left)*c.width/r.width,(v.clientY-r.top)*c.height/r.height]};
-  c.onpointerdown=v=>{v.preventDefault();an=true;w=0;c.setPointerCapture(v.pointerId);x.beginPath();x.moveTo(...p(v))};c.onpointermove=v=>{if(!an)return;(v.getCoalescedEvents&&v.getCoalescedEvents().length?v.getCoalescedEvents():[v]).forEach(q=>{x.lineTo(...p(q));w++});x.stroke()};
-  c.onpointerup=c.onpointercancel=()=>{if(!an)return;an=false;if(w<3&&!US.d[k])return ubDraw();US.d[k]={u:c.toDataURL('image/png'),h:c.height/c.width};US.s=usSt();$('ub-sm').textContent=''}})}
-/* Ändert sich danach noch etwas im Protokoll, gelten die Unterschriften nicht mehr */
-const ubPr=()=>{if(!Object.keys(US.d).length||US.s===usSt())return;US.d={};US.s='';ubDraw();$('ub-sm').textContent='Das Protokoll wurde geändert. Bitte unterschreibt noch einmal.'};
-['input','change'].forEach(n=>document.addEventListener(n,e=>{if(e.target&&e.target.closest&&e.target.closest('#pg-ueb'))setTimeout(()=>{if(e.target.id==='ubt')ubDraw();ubPr()},0)}));
-window.ubSig=(d,k,x,y)=>{if(!k)ubPr();const s=US.d[k];if(!s)return;let b=50,h=b*s.h;if(h>16){b*=16/h;h=16}d.addImage(s.u,'PNG',x+1,y-h+1,b,h);d.setFontSize(8.5);d.setFont('helvetica','normal');d.text('Auf dem Gerät unterschrieben am '+deDate(tdyISO()),x,y+8.5,{maxWidth:52})};
-{const r=RENDER.ueb;RENDER.ueb=function(){r();ubDraw();ubPr()}}
 
 /* ===== N4 Beträge nach Zeilen der Anlage V. Zeilennummern nach dem Vordruck 2025, sie ändern sich fast jedes Jahr. ===== */
 const AVT='Zeilennummern nach dem Vordruck für 2025. Für andere Jahre bitte nach der Beschriftung gehen.';

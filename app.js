@@ -330,7 +330,7 @@ function mkTransfer(){const J=window.jspdf&&window.jspdf.jsPDF;if(!J)return null
  chk(10);box(L,y,'Fotos wurden aufgenommen, Anzahl:',false);line(L+66,L+90);y+=8;
  if(S.ubx){chk(12);d.setFont('helvetica','bold');d.text('Bemerkungen:',L,y);y+=5;d.setFont('helvetica','normal');const bt=d.splitTextToSize(S.ubx,Rr-L);chk(bt.length*5);d.text(bt,L,y);y+=bt.length*5+3}
  chk(46);y+=3;const t=d.splitTextToSize('Die Beteiligten bestätigen, dass Zustand, Ausstattung, Schlüssel und Zählerstände wie oben festgehalten wurden. Mängel, die bei der Übergabe nicht erkennbar waren, bleiben vorbehalten. Die Zählerstände dienen als Grundlage der Zwischenablesung nach § 9b HeizkostenV.',Rr-L);d.setFontSize(9);d.text(t,L,y);y+=t.length*4.6+18;
- [['Mieter (Auszug)',L],['Mieter (Einzug)',L+62],['Vermieter',L+124]].forEach((a,k)=>{if(window.ubSig)ubSig(d,k,a[1],y);d.setDrawColor(60);d.line(a[1],y,a[1]+52,y);d.setFontSize(8.5);d.text(a[0]+', Ort, Datum, Unterschrift',a[1],y+4.5)});
+ [['Mieter (Auszug)',L],['Mieter (Einzug)',L+62],['Vermieter',L+124]].forEach((a,k)=>{d.setDrawColor(60);d.line(a[1],y,a[1]+52,y);d.setFontSize(8.5);d.text(a[0]+', Ort, Datum, Unterschrift',a[1],y+4.5)});
  return d}
 function mkPdf(li){
  const J=window.jspdf&&window.jspdf.jsPDF;if(!J)return null;
@@ -484,11 +484,11 @@ function setLink(inp){const a=inp.nextElementSibling;if(!a||!a.classList.contain
 function refreshLinks(){document.querySelectorAll('.lki').forEach(setLink)}
 async function toJpeg(f){const bm=await createImageBitmap(f,{imageOrientation:'from-image'});const sc=Math.min(1,1400/Math.max(bm.width,bm.height)),w=Math.round(bm.width*sc),h=Math.round(bm.height*sc),c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(bm,0,0,w,h);if(bm.close)bm.close();return{data:c.toDataURL('image/jpeg',0.75),w,h}}
 async function addPhotos(d,files){const arr=[...(files||[])].slice(0,24);if(!arr.length)return 0;
- const pics=[];for(const f of arr){try{pics.push(await toJpeg(f))}catch(e){}}
+ const pics=[];for(const f of arr){try{pics.push(Object.assign(await toJpeg(f),{t:f.__t}))}catch(e){}}
  const u=S.units[Number(S.ubu)||0]||S.units[0],L=18,Rr=192,cw=(Rr-L-6)/2,ch=108;
  pics.forEach((p,k)=>{if(k%4===0){d.addPage();d.setFont('helvetica','bold');d.setFontSize(13);d.setTextColor(0);d.text('Fotoanhang: '+u.n+(S.ubd?', '+S.ubd.split('-').reverse().join('.'):''),L,20)}
   const pos=k%4,x=L+(pos%2)*(cw+6),y0=28+Math.floor(pos/2)*(ch+14),sc=Math.min(cw/p.w,ch/p.h),iw=p.w*sc,ih=p.h*sc;
-  d.addImage(p.data,'JPEG',x+(cw-iw)/2,y0+(ch-ih)/2,iw,ih);d.setFont('helvetica','normal');d.setFontSize(8.5);d.setTextColor(90);d.text('Foto '+(k+1),x,y0+ch+6)});
+  d.addImage(p.data,'JPEG',x+(cw-iw)/2,y0+(ch-ih)/2,iw,ih);d.setFont('helvetica','normal');d.setFontSize(8.5);d.setTextColor(90);d.text(d.splitTextToSize('Foto '+(k+1)+(p.t?': '+p.t:''),cw).slice(0,2),x,y0+ch+6)});
  d.setTextColor(0);return pics.length}
 function initFields(){IDS.forEach(k=>$(k).value=S[k]||'');$('addrv').value=S.addr||'';refreshLinks()}
 /* ===== Jahresarchiv: abgeschlossene Jahre, nur lesbar ===== */
@@ -553,7 +553,7 @@ document.addEventListener('click',e=>{const t=e.target;
  if(t.id==='pdf')savePdfs([+$('pu').value]);
  if(t.id==='intern'){const d=mkInternal(),m=$('pmsg');if(!d){m.textContent='PDF-Bibliothek konnte nicht geladen werden.';return}saveBlob('Nebenkosten_Intern_'+S.year+'.pdf',new Blob([d.output('arraybuffer')],{type:'application/pdf'})).then(()=>{m.textContent='Interne Übersicht gespeichert.'}).catch(()=>{m.textContent='Speichern abgebrochen.'})}
  const dl2=(d,nm,txt)=>{const m=$('ubmsg');if(!d){m.textContent='PDF-Bibliothek konnte nicht geladen werden.';return}saveBlob(nm,new Blob([d.output('arraybuffer')],{type:'application/pdf'})).then(()=>{m.textContent=txt+' gespeichert.'}).catch(()=>{m.textContent='Speichern abgebrochen.'})};
- if(t.id==='ubpdf'){(async()=>{const m=$('ubmsg'),d=mkTransfer();if(!d){m.textContent='PDF-Bibliothek konnte nicht geladen werden.';return}let n=0;try{n=await addPhotos(d,$('ubfoto').files)}catch(er){m.textContent='Die Fotos konnten nicht eingefügt werden.'}dl2(d,'Wohnungsuebergabeprotokoll_'+S.year+'.pdf','Übergabeprotokoll'+(n?' mit '+n+' Fotos':''))})()}
+ if(t.id==='ubpdf')dl2(mkTransfer(),'Vordruck_Uebergabeprotokoll.pdf','Vordruck');
 
  if(t.id==='pdfall')savePdfs(window.R.lines.map((l,i)=>i));
  if(t.id==='add'){const i=S.costs.push({n:'',d:'',b:'',k:'flaeche'})-1;ZVO.add('c'+zvKey(i));buildCosts();save();calc();const n=$('co-'+i+'n');if(n)n.focus()}
@@ -2532,7 +2532,7 @@ RENDER.rep=function(){rpFillUnit();renderRep()};
 /* ---- Kamera bei der Wohnungsübergabe ---- */
 const UBH={blobs:[],urls:[],saved:new Set(),stream:null};
 function ubhMsg(t,l){const e=$('ubh-msg');if(!e)return;e.textContent=t||'';e.className='hint '+(l||'w');e.style.display=t?'block':'none'}
-function ubhPrev(){const e=$('ubh-prev');if(!e)return;e.innerHTML=UBH.urls.map((u,i)=>`<span style="position:relative"><img src="${u}" alt="Foto ${i+1}" style="height:90px;border-radius:6px;border:1px solid var(--bd)"><button data-ubx="${i}" style="position:absolute;top:2px;right:2px;padding:0 6px" title="Entfernen">✕</button>${UBH.saved.has(UBH.blobs[i])?'<span class="note" style="position:absolute;left:2px;bottom:2px;background:#fff;padding:0 4px;border-radius:4px">abgelegt</span>':''}</span>`).join('');
+function ubhPrev(){const e=$('ubh-prev');if(!e)return;e.innerHTML=UBH.urls.map((u,i)=>`<span style="position:relative;width:150px"><img src="${u}" alt="Foto ${i+1}" style="width:100%;height:100px;object-fit:cover;border-radius:6px;border:1px solid var(--bd)"><input data-uft="${i}" value="${esc(UBH.blobs[i].__t||'')}" placeholder="Was ist zu sehen?" aria-label="Beschreibung zu Foto ${i+1}" style="margin-top:4px;padding:6px 8px"><button data-ubx="${i}" style="position:absolute;top:2px;right:2px;padding:0 6px" title="Entfernen">✕</button>${UBH.saved.has(UBH.blobs[i])?'<span class="note" style="position:absolute;left:2px;top:2px;background:#fff;padding:0 4px;border-radius:4px">abgelegt</span>':''}</span>`).join('');
  const n=UBH.blobs.length;if($('ubfn')&&n)$('ubfn').textContent=n+' Kamera-Foto(s) gehören zum Fotoanhang (zusammen mit gewählten Dateien höchstens 24).'}
 function ubhStop(){if(UBH.stream){UBH.stream.getTracks().forEach(x=>x.stop());UBH.stream=null}const v=$('ubh-v');if(v){v.srcObject=null;v.style.display='none'}['ubh-snap','ubh-off'].forEach(i=>{if($(i))$(i).style.display='none'});if($('ubh-cam'))$('ubh-cam').style.display=''}
 function ubhAdd(b){if($('ubh-mode')&&$('ubh-mode').value==='z'){ubzNew(b);return}if(UBH.blobs.length>=24){ubhMsg('Es sind höchstens 24 Fotos möglich.');return}UBH.blobs.push(b);UBH.urls.push(URL.createObjectURL(b));ubhPrev()}
@@ -2547,8 +2547,7 @@ function ubhClear(){UBH.urls.forEach(u=>{try{URL.revokeObjectURL(u)}catch(x){}})
 const _ap7=addPhotos;addPhotos=async function(d,files){return _ap7(d,[...(files||[]),...UBH.blobs])};
 document.addEventListener('click',e=>{const t=e.target;if(!t)return;
  if(t.id==='ubh-cam')ubhCam();else if(t.id==='ubh-snap')ubhSnap();else if(t.id==='ubh-off')ubhStop();else if(t.id==='ubh-save')ubhSave(false);else if(t.id==='ubh-clear'){ubhStop();ubhClear();ubhMsg('')}
- else if(t.dataset&&t.dataset.ubx!==undefined){const i=+t.dataset.ubx;try{URL.revokeObjectURL(UBH.urls[i])}catch(x){}UBH.saved.delete(UBH.blobs[i]);UBH.blobs.splice(i,1);UBH.urls.splice(i,1);ubhPrev()}
- else if(t.id==='ubpdf'&&$('ubh-auto')&&$('ubh-auto').checked&&UBH.blobs.length)ubhSave(true)});
+ else if(t.dataset&&t.dataset.ubx!==undefined){const i=+t.dataset.ubx;try{URL.revokeObjectURL(UBH.urls[i])}catch(x){}UBH.saved.delete(UBH.blobs[i]);UBH.blobs.splice(i,1);UBH.urls.splice(i,1);ubhPrev()}});
 document.addEventListener('change',async e=>{const t=e.target;if(!t||t.id!=='ubh-file')return;for(const f of [...t.files]){try{ubhAdd(await rpScaleFile(f))}catch(x){ubhMsg('Ein Bild konnte nicht gelesen werden.')}}t.value=''});
 window.addEventListener('beforeunload',()=>{try{ubhStop()}catch(e){}});
 
@@ -2823,7 +2822,7 @@ function mwRender(){const o=cur(),s=$('mw-u');if(!s)return;const pv=s.value;s.in
  $('mw-prog').textContent=k+' von '+n+' Schritten erledigt.'}
 document.addEventListener('change',e=>{const t=e.target;if(!t||!t.dataset)return;if(t.id==='mw-u')mwRender();if(t.dataset.mw!==undefined){const u=mwUnit();if(!u)return;(u.mw=u.mw||{})[t.dataset.mw]=t.checked;save();mwRender()}});
 document.addEventListener('click',e=>{const t=e.target;if(!t||!t.dataset)return;
- if(t.dataset.mwgo){const [k,v]=t.dataset.mwgo.split(':');if(k==='go'){if(v==='ueb'){const x=$('ub-sec')||document.querySelector('#pg-ueb section:nth-of-type(2)');if(x)x.scrollIntoView({behavior:'smooth'});return}show(v)}else{APP.lt.type=v;APP.lt.unit=String(Math.max(0,cur().units.indexOf(mwUnit())));save();show('brief')}}
+ if(t.dataset.mwgo){const [k,v]=t.dataset.mwgo.split(':');if(k==='go'){if(v==='ueb'){const x=$('ub-sec');if(x)x.scrollIntoView({behavior:'smooth'});return}show(v)}else{APP.lt.type=v;APP.lt.unit=String(Math.max(0,cur().units.indexOf(mwUnit())));save();show('brief')}}
  if(t.id==='mw-reset')confirm2(t,'Sicher? Alle Haken dieser Wohnung löschen',()=>{const u=mwUnit();if(u){u.mw={};save();mwRender()}})});
 const _ru9=RENDER.ueb;RENDER.ueb=function(){if(_ru9)_ru9();mwRender()};
 
@@ -4087,3 +4086,116 @@ window.__v16=true;try{syncUnits();calc()}catch(e){console.error(e)}
   else return;e.preventDefault()},true);
  pop.addEventListener('click',e=>{e.stopPropagation();const b=e.target.closest('[data-si]');if(b&&!b.disabled)pick(+b.dataset.si)});
  window.addEventListener('scroll',e=>{if(sel&&!(e.target instanceof Node&&pop.contains(e.target)))close()},true);window.addEventListener('resize',()=>close());window.addEventListener('blur',()=>close());window.addEventListener('hashchange',()=>close())})();
+
+/* ===== js/14_uebergabe.js ===== */
+/* SchaLoft 14: Übergabeprotokoll ausfüllen, lesen, unterschreiben, fertiges PDF.
+   Eine Quelle für alles: ueDaten() liefert den Inhalt. Daraus entstehen die Zusammenfassung zum Lesen, das PDF und der Vergleich,
+   ob sich nach der Unterschrift etwas geändert hat. Der leere Vordruck zum Ausdrucken kommt weiter aus mkTransfer().
+   S.ubp: {z:{gn,kn,wn,mn,ms,sn,ss}, s:{Schlüssel:{r,g}}, r|a:{Name:{s:'ok'|'m'|'x',b}}, rx|ax:[eigene Namen], ren:{bes,ger,ren,nre}, sch, m:[{t,w,d}], kb,kv,ki, neu, ort} */
+const UE_S=['Haustür','Wohnungstür','Kellerabteil','Briefkasten','Garage / Stellplatz','Sonstige'],
+ UE_R=['Flur / Diele','Wohnzimmer','Schlafzimmer','Kinder- / Arbeitszimmer','Küche','Bad / WC','Gäste-WC','Balkon / Terrasse','Keller / Abstellraum','Dachboden / Sonstiges'],
+ UE_A=['Einbauküche / Herd / Spüle','Kühlschrank / Geschirrspüler','Waschbecken / WC / Dusche / Wanne','Armaturen und Abflüsse','Heizkörper und Thermostate','Rauchmelder','Fenster und Rollläden','Klingel / Gegensprechanlage','Einbauschränke / Sonstiges'],
+ UE_REN=[['bes','besenrein übergeben'],['ger','gereinigt'],['ren','renoviert'],['nre','nicht renoviert']],UE_ST=[['ok','In Ordnung'],['m','Mangel'],['x','Nicht da']],UE_W=['','Vermieter','Mieter'],
+ UE_TXT='Die Beteiligten bestätigen, dass Zustand, Ausstattung, Schlüssel und Zählerstände wie oben festgehalten wurden. Mängel, die bei der Übergabe nicht erkennbar waren, bleiben vorbehalten. Die Zählerstände dienen als Grundlage der Zwischenablesung nach § 9b HeizkostenV.',
+ UE_ROLLE=['Mieter (Auszug)','Mieter (Einzug)','Vermieter'];
+function ueP(){const p=S.ubp=S.ubp||{};['z','s','r','a','ren'].forEach(k=>p[k]=p[k]||{});['rx','ax','m'].forEach(k=>p[k]=p[k]||[]);return p}
+const ueI=()=>cur().units[Number(S.ubu)||0]?Number(S.ubu)||0:0,ueU=()=>cur().units[ueI()]||{},ueAus=()=>S.ubt!=='Einzug',ueEin=()=>(S.ubt||'Auszug')!=='Auszug',ueT=x=>String(x==null?'':x).trim();
+const ueNr=k=>{const v=ueP().z[k+'n'];return ueT(v!==undefined?v:((ueU().zw||{})[k]||{}).nr)},ueKb=()=>{const v=ueP().kb;return ueT(v!==undefined?v:ueU().kaution)},ueOrt=()=>{const v=ueP().ort;return ueT(v!==undefined?v:APP.vm.ort)};
+const ueName=k=>k===2?ueT(APP.vm.name):k===0?ueT(S.ubv)||(ueEin()&&(!ueT(S.ubn)||ueT(S.ubn)===tenAll(ueU()))?'':tenAll(ueU())):ueT(S.ubn)||(ueAus()?'':tenAll(ueU())),ueWer=()=>[0,1,2].filter(k=>k===2||(k?ueEin():ueAus()));
+const ueFotos=()=>[...($('ubfoto').files||[]),...UBH.blobs].slice(0,24);
+/* Zählerarten mit Name, Stand und Nummer */
+function ueZ(){const z=ueP().z;return [[uOld()?'Gas':'Heizung',rgUnit('g',S),S.ubg,ueNr('g')],['Kaltwasser',rgUnit('k',S),S.ubk,ueNr('k')],['Warmwasser',rgUnit('w',S),S.ubw,ueNr('w')],['Wärmemenge','',z.ms,ueT(z.mn)],['Strom','kWh',z.ss,ueT(z.sn)]]}
+/* Der ganze Inhalt: [[Überschrift, [[Bezeichnung, Text, 1 = Mangel], …]], …]. Leere Angaben fehlen, damit niemand Lücken unterschreibt. */
+function ueDaten(){const p=ueP(),u=ueU(),T=ueT,A=[],add=(t,Z,leer)=>{Z=Z.filter(z=>T(z[1]));A.push([t,Z.length?Z:[['',leer]]])};
+ const zu=(L,X,o)=>[...L,...X].map(n=>{const e=o[n]||{},b=T(e.b);return [n,e.s==='m'?'Mangel'+(b?': '+b:''):e.s==='x'?'Nicht vorhanden'+(b?'. '+b:''):e.s==='ok'?'In Ordnung'+(b?'. '+b:''):b,e.s==='m'?1:0]});
+ add('Objekt und Beteiligte',[['Art der Übergabe',S.ubt||'Auszug'],['Datum',deDate(S.ubd)],['Objekt',S.addr],['Wohnung',[T(u.n),P(u.a)?fn(P(u.a))+' m²':''].filter(Boolean).join(', ')],['Vermieter',[S.vn,S.va].filter(Boolean).join(', ')],...ueWer().filter(k=>k<2).map(k=>[UE_ROLLE[k],ueName(k)]),['Neue Anschrift und Kontakt',p.neu]]);
+ add('Zählerstände',ueZ().map(z=>[z[0],T(z[2])||z[3]?[T(z[2])?'Stand '+T(z[2])+(z[1]?' '+z[1]:''):'Stand nicht abgelesen',z[3]?'Zählernummer '+z[3]:''].filter(Boolean).join(', '):'']),'Es wurden keine Zählerstände eingetragen.');
+ add('Schlüssel',UE_S.map(n=>{const e=p.s[n]||{};return [n,[ueAus()&&T(e.r)?T(e.r)+' zurückgegeben':'',ueEin()&&T(e.g)?T(e.g)+' übergeben':''].filter(Boolean).join(', ')]}),'Es wurden keine Schlüssel eingetragen.');
+ add('Zustand der Räume',zu(UE_R,p.rx,p.r),'Es wurden keine Räume eingetragen.');
+ add('Ausstattung und Geräte',zu(UE_A,p.ax,p.a),'Es wurde keine Ausstattung eingetragen.');
+ add('Renovierung und Reinigung',[['Zustand bei Übergabe',UE_REN.filter(x=>p.ren[x[0]]).map(x=>x[1]).join(', ')],['Schönheitsreparaturen',p.sch]],'Keine Angaben.');
+ add('Mängel und Vereinbarungen',p.m.map((m,i)=>['Punkt '+(i+1),T(m.t)?T(m.t)+(m.w||m.d?' (Erledigung'+(m.w?' durch '+m.w:'')+(m.d?' bis '+deDate(m.d):'')+')':''):'']),'Es wurden keine weiteren Mängel oder Vereinbarungen eingetragen.');
+ add('Kaution',[['Kautionsbetrag',ueKb()?(P(ueKb())>0?fe(P(ueKb())):ueKb()):''],['Vereinbarung',p.kv],['Konto für die Rückzahlung',p.ki]],'Keine Angaben.');
+ if(T(S.ubx))add('Bemerkungen',[['',S.ubx]]);
+ const F=ueFotos();if(F.length)add('Fotos',[['Anzahl',(F.length===1?'1 Foto':F.length+' Fotos')+' im Anhang'],...F.map((f,i)=>['Foto '+(i+1),f.__t])]);return A}
+
+/* ===== Ausfüllen ===== */
+const ueF=(k,l,v,x)=>`<div><label for="ue-${k.replace(/[^\w]/g,'-')}">${l}</label><input id="ue-${k.replace(/[^\w]/g,'-')}" data-ue="${esc(k)}" value="${esc(v==null?'':v)}" ${x||''}></div>`;
+function ueZeilen(g){const p=ueP(),X=p[g+'x'];return [...(g==='r'?UE_R:UE_A),...X].map(n=>{const e=p[g][n]||{},k=g+'|'+n;return `<div class="uer"><b>${esc(n)}</b><div class="uez" role="group" aria-label="${esc(n)}">${UE_ST.map(s=>`<button type="button" class="${s[0]}" data-uest="${esc(k)}|${s[0]}" aria-pressed="${e.s===s[0]}">${s[1]}</button>`).join('')}</div><input data-ue="${esc(k)}|b" value="${esc(e.b||'')}" placeholder="${e.s==='m'?'Was ist der Mangel?':'Bemerkung'}" aria-label="Bemerkung zu ${esc(n)}">${X.includes(n)?`<button type="button" class="del" data-ueweg="${esc(k)}">Entfernen</button>`:''}</div>`}).join('')+`<div class="nwb"><button type="button" data-ueok="${g}">Alle übrigen in Ordnung</button><button type="button" data-ueplus="${g}">${g==='r'?'Raum':'Gegenstand'} hinzufügen</button></div><div class="nwb" data-ueneu="${g}" hidden><input aria-label="Name" placeholder="Name" style="flex:1 1 160px;width:auto"><button type="button" class="p" data-uedazu="${g}">Hinzufügen</button></div>`}
+const UE_G=[
+ ['Zählernummern und Strom',()=>{const n=ueZ().filter((z,i)=>z[3]||i>2&&ueT(z[2])).length;return n?['',n===1?'1 Angabe':n+' Angaben']:0},()=>{const z=ueP().z;return `<div class="g" style="margin-top:14px">${ueF('z|gn','Zählernummer '+(uOld()?'Gas':'Heizung'),ueNr('g'))}${ueF('z|kn','Zählernummer Kaltwasser',ueNr('k'))}${ueF('z|wn','Zählernummer Warmwasser',ueNr('w'))}${uOld()?ueF('z|mn','Zählernummer Wärmemenge',z.mn)+ueF('z|ms','Wärmemenge (Stand)',z.ms,'inputmode="decimal"'):''}${ueF('z|sn','Zählernummer Strom',z.sn)}${ueF('z|ss','Strom (Stand, kWh)',z.ss,'inputmode="decimal"')}</div><p class="note">Die Stände für Heizung und Wasser trägst du oben ein.</p>`}],
+ ['Schlüssel',()=>{const n=Object.values(ueP().s).reduce((a,e)=>a+(ueAus()?P(e.r):0)+(ueEin()?P(e.g):0),0);return n?['',fn(n,0)+' Schlüssel']:0},()=>`<div class="ues">${UE_S.map(n=>{const e=ueP().s[n]||{},i=(k,l)=>`<label>${l}<input data-ue="s|${esc(n)}|${k}" value="${esc(e[k]||'')}" inputmode="numeric" aria-label="${esc(n)}: ${l}"></label>`;return `<div class="uer"><b>${esc(n)}</b><div class="uek">${ueAus()?i('r','Zurückgegeben'):''}${ueEin()?i('g','Übergeben'):''}</div></div>`}).join('')}</div>`],
+ ['Räume',()=>ueStand('r'),()=>ueZeilen('r')],
+ ['Ausstattung und Geräte',()=>ueStand('a'),()=>ueZeilen('a')],
+ ['Renovierung und Reinigung',()=>{const n=UE_REN.filter(x=>ueP().ren[x[0]]);return n.length?['',n.map(x=>x[1]).join(', ')]:0},()=>`<div class="ueh">${UE_REN.map(x=>`<label><input type="checkbox" data-ue="ren|${x[0]}"${ueP().ren[x[0]]?' checked':''}> ${x[1]}</label>`).join('')}</div>${ueF('sch','Schönheitsreparaturen (laut Mietvertrag)',ueP().sch)}`],
+ ['Mängel und Vereinbarungen',()=>{const n=ueP().m.filter(m=>ueT(m.t)).length;return n?['v',n===1?'1 Punkt':n+' Punkte']:0},()=>ueP().m.map((m,i)=>`<div class="ug"><label for="ue-m${i}t">Punkt ${i+1}</label><textarea id="ue-m${i}t" data-ue="m|${i}|t" rows="2" placeholder="Zum Beispiel: Kratzer im Parkett, Wohnzimmer links">${esc(m.t||'')}</textarea><div class="g" style="margin-top:10px"><div><label for="ue-m${i}w">Erledigt wer?</label><select id="ue-m${i}w" data-ue="m|${i}|w">${UE_W.map(w=>`<option value="${w}"${(m.w||'')===w?' selected':''}>${w||'Keine Angabe'}</option>`).join('')}</select></div>${ueF('m|'+i+'|d','Bis wann',m.d,'type="date"')}</div><div class="nwb"><button type="button" class="del" data-uemx="${i}">Entfernen</button></div></div>`).join('')+'<div class="nwb"><button type="button" data-uemp="1">Mangel oder Vereinbarung hinzufügen</button></div>'],
+ ['Kaution, neue Anschrift und Ort',()=>ueKb()?['',P(ueKb())>0?fe(P(ueKb())):ueKb()]:0,()=>`<div class="g" style="margin-top:14px">${ueF('kb','Kautionsbetrag (€)',ueKb(),'inputmode="decimal"')}${ueF('kv','Was ist zur Kaution vereinbart?',ueP().kv)}${ueF('ki','Konto für die Rückzahlung (Name, IBAN)',ueP().ki)}${ueF('neu','Neue Anschrift, Telefon, E-Mail',ueP().neu)}${ueF('ort','Ort der Unterschrift',ueOrt())}</div>`]];
+function ueStand(g){const p=ueP(),L=[...(g==='r'?UE_R:UE_A),...p[g+'x']],m=L.filter(n=>(p[g][n]||{}).s==='m').length,o=L.filter(n=>!(p[g][n]||{}).s).length;return o===L.length&&!m?0:m?['x',m===1?'1 Mangel':m+' Mängel']:o?['v',o+' noch offen']:['','Vollständig']}
+const ueHd=i=>{const b=UE_G[i][1]();return akkHd(String(i+1),UE_G[i][0],'',b||['v','Noch leer'])};
+function ueForm(){const e=$('ue-form');if(e)e.innerHTML=UE_G.map((g,i)=>akk('U',i,ueHd(i),g[2]())).join('');ueHint()}
+function ueKopf(){UE_G.forEach((g,i)=>{const h=document.querySelector('#ue-form [data-akk="U'+i+'"]');if(h)h.innerHTML=ueHd(i)});ueHint()}
+/* Was fehlt noch, und gelten die Unterschriften noch? */
+function ueHint(){const e=$('ue-hint');if(!e)return;const p=ueP(),F=[];if(!S.ubd)F.push('Datum der Übergabe');ueWer().forEach(k=>{if(!ueName(k))F.push(k===2?'Name des Vermieters (Stammdaten)':'Name '+UE_ROLLE[k])});if(![S.ubg,S.ubk,S.ubw].some(ueT))F.push('Zählerstände');if(!UE_G[1][1]())F.push('Schlüssel');if(!UE_G[2][1]())F.push('Räume');
+ e.className='hint '+(F.length?'w':'o');e.textContent=F.length?'Noch leer: '+F.join(', ')+'.':'Alles Wichtige ist ausgefüllt.';uePruef()}
+function ueSet(k,v){const p=ueP(),t=k.split('|');let o=p;while(t.length>1){const q=t.shift();o=o[q]=o[q]||{}}o[t[0]]=v;save()}
+document.addEventListener('input',e=>{const t=e.target,d=t&&t.dataset;if(!d||d.ue===undefined)return;ueSet(d.ue,t.type==='checkbox'?t.checked:t.value);ueKopf()});
+
+/* Jede Wohnung hat ihr eigenes Protokoll. Beim Wechsel wird das alte an der Wohnung abgelegt und ihr eigenes geholt.
+   Läuft vor allen anderen, damit keine Stände der einen Wohnung bei der anderen landen. */
+const UE_K=['ubt','ubd','ubv','ubn','ubg','ubk','ubw','ubx','ubp'];
+function ueHol(d){UE_K.forEach(k=>{if(d&&d[k]!==undefined)S[k]=d[k];else delete S[k];if(k!=='ubp')$(k).value=S[k]||(k==='ubt'?'Auszug':'')});US.d={};US.s='';$('ue-sm').textContent=''}
+document.addEventListener('input',e=>{const t=e.target;if(!t||t.id!=='ubu'||t.value===String(ueI()))return;const o=cur(),alt=o.units[ueI()],neu=o.units[+t.value],D={};UE_K.forEach(k=>{if(S[k]!==undefined)D[k]=S[k]});if(alt)alt.ueb=D;S.ubu=t.value;ueHol(neu&&neu.ueb);if(neu)delete neu.ueb;save();ueForm();
+ if(ueFotos().length)ubhMsg('Die Fotos hier gehören noch zur vorigen Wohnung. Lege sie im Ordner ab und verwirf sie dann.')},true);
+
+/* ===== Lesen und unterschreiben. Unterschriften bleiben nur im Arbeitsspeicher. ===== */
+const US={d:{},s:''},ueStempel=()=>JSON.stringify([APP.cur,S.ubu||'0',ueOrt(),ueDaten(),ueFotos().map(f=>[f.size,f.__t||''])]);
+function uePruef(){if(!Object.keys(US.d).length||US.s===ueStempel())return true;US.d={};US.s='';['ue-sm','ue-dm'].forEach(i=>{if($(i))$(i).textContent='Das Protokoll wurde nach der Unterschrift geändert. Bitte unterschreibt noch einmal.'});return false}
+function ueSig(){const e=$('ue-sc');e.innerHTML=ueWer().map(k=>`<div><b>${esc(UE_ROLLE[k]+(ueName(k)?': '+ueName(k):''))}</b><canvas data-uec="${k}" width="900" height="260" role="img" aria-label="Unterschriftsfeld ${UE_ROLLE[k]}"></canvas><button type="button" data-uecl="${k}">Löschen</button></div>`).join('');
+ e.querySelectorAll('canvas').forEach(c=>{const k=c.dataset.uec,x=c.getContext('2d');c.height=Math.round(900*150/(c.clientWidth||520));x.lineWidth=5;x.lineCap=x.lineJoin='round';x.strokeStyle='#10204a';if(US.d[k]){const i=new Image();i.onload=()=>x.drawImage(i,0,0,c.width,c.height);i.src=US.d[k].u}
+  let an=false,w=0;const p=v=>{const r=c.getBoundingClientRect();return [(v.clientX-r.left)*c.width/r.width,(v.clientY-r.top)*c.height/r.height]};
+  c.onpointerdown=v=>{v.preventDefault();an=true;w=0;c.setPointerCapture(v.pointerId);x.beginPath();x.moveTo(...p(v))};
+  c.onpointermove=v=>{if(!an)return;const L=v.getCoalescedEvents?v.getCoalescedEvents():[];(L.length?L:[v]).forEach(q=>{x.lineTo(...p(q));w++});x.stroke()};
+  c.onpointerup=c.onpointercancel=()=>{if(!an)return;an=false;if(w<3&&!US.d[k])return ueSig();US.d[k]={u:c.toDataURL('image/png'),h:c.height/c.width,t:Date.now()};US.s=ueStempel();$('ue-dm').textContent=''}})}
+function ueAuf(){const m=$('ubmsg');if(!S.ubd){m.textContent='Bitte trag zuerst das Datum der Übergabe ein.';$('ubd').focus();return}m.textContent='';uePruef();
+ let d=$('ue-d');if(!d){d=document.createElement('dialog');d.id='ue-d';d.className='ue-d';d.setAttribute('aria-labelledby','ue-dt');document.body.append(d)}
+ UE_URL.splice(0).forEach(u=>URL.revokeObjectURL(u));const F=ueFotos().map(f=>{const u=URL.createObjectURL(f);UE_URL.push(u);return u});
+ d.innerHTML=`<div class="ue-k"><h2 id="ue-dt" tabindex="-1">Übergabeprotokoll</h2><button type="button" data-uezu="1">Zurück zum Ausfüllen</button></div><div class="ue-b"><p>Bitte lest alles in Ruhe durch. Stimmt etwas nicht, geht zurück und ändert es. Danach unterschreibt jeder unten.</p>${ueDaten().map(([t,Z])=>`<section><h3>${esc(t)}</h3><dl>${Z.map(z=>z[0]?`<div${z[2]?' class="mg"':''}><dt>${esc(z[0])}</dt><dd>${esc(z[1])}</dd></div>`:`<div class="eins"><dd>${esc(z[1])}</dd></div>`).join('')}</dl></section>`).join('')}${F.length?`<div class="ue-f">${F.map((u,i)=>`<img src="${u}" alt="Foto ${i+1}">`).join('')}</div>`:''}
+ <section><h3>Unterschriften</h3><p>${esc(UE_TXT)}</p><p class="note">${esc([ueOrt(),deDate(tdyISO())].filter(Boolean).join(', '))}</p><p class="hint w" id="ue-dm" role="status"></p><div class="ub-c" id="ue-sc"></div></section><div class="nwb"><button type="button" class="p" id="ue-fertig">Fertiges PDF speichern</button><button type="button" data-uezu="1">Zurück zum Ausfüllen</button></div><p class="note">Ändert sich danach etwas im Protokoll, verfallen die Unterschriften.</p></div>`;
+ if(!d.open)d.showModal();d.scrollTop=0;ueSig();$('ue-dt').focus({preventScroll:true});if($('ue-sm').textContent)$('ue-dm').textContent=$('ue-sm').textContent}
+const UE_URL=[];
+
+/* ===== Fertiges PDF: reiner Text, keine Formularfelder ===== */
+function uePdf(){const J=window.jspdf&&window.jspdf.jsPDF;if(!J)return null;const d=new J({unit:'mm',format:'a4'}),L=18,Rr=192,X=72;let y=20;
+ const chk=n=>{if(y+n>278){d.addPage();y=20}},f=(s,b,g)=>{d.setFont('helvetica',b?'bold':'normal');d.setFontSize(s);d.setTextColor(g||0)};
+ f(16,1);d.text('Wohnungsübergabeprotokoll',L,y);y+=4;
+ ueDaten().forEach(([t,Z],i)=>{chk(20);y+=6;f(11,1);d.text((i+1)+'. '+t,L,y);d.setDrawColor(150);d.line(L,y+1.6,Rr,y+1.6);y+=7;
+  Z.forEach(z=>{f(9.5,z[2]);const x=z[0]?X:L,a=z[0]?d.splitTextToSize(String(z[0]),X-L-4):[],b=d.splitTextToSize(String(z[1]),Rr-x),n=Math.max(a.length,b.length);
+   for(let k=0;k<n;k++){chk(5);f(9.5,0,90);if(a[k])d.text(a[k],L,y);f(9.5,z[2]);if(b[k])d.text(b[k],x,y);y+=4.7}y+=1.1})});
+ const W=ueWer();f(9);const t=d.splitTextToSize(UE_TXT,Rr-L);chk(t.length*4.4+46);y+=5;d.text(t,L,y);y+=t.length*4.4+24;
+ W.forEach((k,i)=>{const x=L+i*62,s=US.d[k];if(s){let b=50,h=b*s.h;if(h>17){b*=17/h;h=17}d.addImage(s.u,'PNG',x+1,y-h+1,b,h)}
+  d.setDrawColor(60);d.line(x,y,x+52,y);f(8.5,1);const n=d.splitTextToSize(ueName(k)||' ',52);d.text(n,x,y+4.5);f(8.5);const T=s?new Date(s.t):null;
+  d.text([UE_ROLLE[k],...d.splitTextToSize(T?'Auf dem Gerät unterschrieben'+(ueOrt()?' in '+ueOrt():'')+' am '+deDate(isoD(T))+' um '+T.toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'})+' Uhr':'Ort, Datum, Unterschrift',52)],x,y+4.5+n.length*3.9)});
+ return d}
+async function ueFertig(){const m=$('ue-dm'),b=$('ue-fertig');if(!uePruef()){ueSig();return}const d=uePdf();if(!d){m.textContent='PDF-Bibliothek konnte nicht geladen werden.';return}
+ b.disabled=true;let n=0;try{n=await addPhotos(d,$('ubfoto').files)}catch(e){console.warn(e)}const soll=ueFotos().length;if(n<soll){b.disabled=false;m.textContent=(soll-n===1?'Ein Foto konnte':(soll-n)+' Fotos konnten')+' nicht eingefügt werden. Entferne sie oder wähle sie neu, dann unterschreibt bitte noch einmal.';return}
+ const g=d.getNumberOfPages(),nm=ueT(ueU().n);for(let i=1;i<=g;i++){d.setPage(i);d.setFont('helvetica','normal');d.setFontSize(8);d.setTextColor(110);d.text(['Übergabeprotokoll',nm,deDate(S.ubd)].filter(Boolean).join(', '),18,289);d.text('Seite '+i+' von '+g,192,289,{align:'right'})}
+ const offen=ueWer().filter(k=>!US.d[k]);
+ try{await saveBlob('Wohnungsuebergabeprotokoll_'+fSafe(nm||'Wohnung')+'_'+S.ubd+'.pdf',new Blob([d.output('arraybuffer')],{type:'application/pdf'}))}catch(e){b.disabled=false;m.textContent='Speichern abgebrochen.';return}
+ if($('ubh-auto').checked&&UBH.blobs.length)ubhSave(true);$('ue-d').close();$('ubmsg').textContent='Das fertige Protokoll ist gespeichert'+(n?', mit '+(n===1?'1 Foto':n+' Fotos'):'')+'. '+(offen.length?'Noch ohne Unterschrift: '+offen.map(k=>UE_ROLLE[k]).join(', ')+'.':'Alle haben unterschrieben.')+' Gib dem Mieter eine Kopie.'}
+
+document.addEventListener('click',e=>{const t=e.target,d=t&&t.dataset;if(!d)return;const p=()=>ueP();
+ if(d.uest){const [g,n,s]=d.uest.split('|'),o=p()[g][n]=p()[g][n]||{};o.s=o.s===s?'':s;save();const r=t.closest('.uer');r.querySelectorAll('[data-uest]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.uest.endsWith('|'+o.s)&&!!o.s));const i=r.querySelector('input');i.placeholder=o.s==='m'?'Was ist der Mangel?':'Bemerkung';ueKopf();if(o.s==='m'&&!i.value)i.focus()}
+ else if(d.ueok){const g=d.ueok;[...(g==='r'?UE_R:UE_A),...p()[g+'x']].forEach(n=>{const o=p()[g][n]=p()[g][n]||{};if(!o.s)o.s='ok'});save();ueForm()}
+ else if(d.ueplus){const b=document.querySelector(`[data-ueneu="${d.ueplus}"]`);b.hidden=false;b.querySelector('input').focus()}
+ else if(d.uedazu){const g=d.uedazu,i=t.previousElementSibling,n=i.value.replace(/\|/g,'/').trim();if(!n||[...(g==='r'?UE_R:UE_A),...p()[g+'x']].includes(n)){i.focus();return}p()[g+'x'].push(n);save();ueForm()}
+ else if(d.ueweg){const [g,n]=d.ueweg.split('|');p()[g+'x']=p()[g+'x'].filter(x=>x!==n);delete p()[g][n];save();ueForm()}
+ else if(d.uemp){p().m.push({t:'',w:'',d:''});save();ueForm();$('ue-m'+(p().m.length-1)+'t').focus()}
+ else if(d.uemx!==undefined)confirm2(t,'Wirklich entfernen?',()=>{p().m.splice(+d.uemx,1);save();ueForm()});
+ else if(d.uezu)$('ue-d').close();
+ else if(d.uecl!==undefined){delete US.d[d.uecl];ueSig()}
+ else if(t.id==='ue-auf')ueAuf();
+ else if(t.id==='ue-fertig'){const f=ueWer().filter(k=>!US.d[k]);if(f.length)confirm2(t,'Ohne Unterschrift '+f.map(k=>UE_ROLLE[k]).join(', ')+' speichern?',ueFertig);else ueFertig()}
+ else if(t.id==='ue-leer')confirm2(t,'Alle Angaben dieser Wohnung löschen?',()=>{ueHol(null);ubhClear();$('ubfoto').value='';save();ueForm();$('ubmsg').textContent='Das Protokoll ist leer und kann neu ausgefüllt werden.'})});
+['input','change'].forEach(n=>document.addEventListener(n,e=>{const t=e.target;if(!t||!t.closest||!t.closest('#pg-ueb'))return;if(t.dataset.uft!==undefined){const b=UBH.blobs[+t.dataset.uft];if(b)b.__t=t.value.trim()}setTimeout(()=>{if(t.id==='ubt'&&n==='change')ueForm();else if(t.dataset.ue===undefined)ueKopf()},0)}));
+{const r=RENDER.ueb;RENDER.ueb=function(){if(r)r();ueForm()}}
+{const p=ubhPrev;ubhPrev=function(){p();ueHint()}}

@@ -698,3 +698,21 @@ details.grp[open]>summary::before,.xchd[open]>summary::before{transform:rotate(4
 html.rahmen body{display:none!important}
 html.rahmen::before{content:"SchaLoft läuft aus Sicherheitsgründen nicht in einer fremden Seite. Bitte öffne die App direkt.";display:block;padding:24px;font:16px/1.5 system-ui,sans-serif}
 @media (max-width:380px){#st-bar{gap:8px;padding-left:12px}#st-bar button{padding-left:11px;padding-right:11px}#st-state{font-size:13px}}
+
+/* ===== Übergabeprotokoll ===== */
+.ub-c{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;margin-top:10px}
+.ub-c canvas{display:block;width:100%;height:150px;background:#fff;border:1px dashed #98a2b3;border-radius:10px;touch-action:none;cursor:crosshair}
+.ub-c b{display:block;font-size:14px;margin-bottom:6px}
+.ub-c button{margin-top:6px}
+.uer{display:grid;grid-template-columns:minmax(150px,1.1fr) auto minmax(150px,1.4fr) auto;gap:8px 14px;align-items:center;padding:10px 0;border-top:1px solid var(--bd)}.uer:first-child{border-top:0}.uer>b{font-weight:600;font-size:14.5px}
+.uez{display:flex}.uez button{border-radius:0;margin-left:-1px;min-height:42px;padding:0 12px;font-size:14px;box-shadow:none;white-space:nowrap}.uez button:first-child{border-radius:10px 0 0 10px;margin:0}.uez button:last-child{border-radius:0 10px 10px 0}
+.uez [aria-pressed=true]{position:relative;font-weight:700;color:var(--ac);border-color:var(--ac);background:color-mix(in srgb,var(--ac) 12%,var(--card))}.uez .ok[aria-pressed=true]{color:var(--ok);border-color:var(--ok);background:color-mix(in srgb,var(--ok) 12%,var(--card))}.uez .m[aria-pressed=true]{color:var(--bad);border-color:var(--bad);background:color-mix(in srgb,var(--bad) 10%,var(--card))}
+.ues .uer{grid-template-columns:minmax(150px,1fr) 2fr}.uek{display:flex;gap:14px}.uek label{flex:1;max-width:160px}
+.ueh{display:flex;flex-wrap:wrap;gap:4px 20px;margin:14px 0}.ueh label{display:flex;align-items:center;gap:8px;min-height:44px;margin:0;font-size:15px;color:var(--tx)}.ueh input{width:20px;height:20px;min-width:0;min-height:0;margin:0}
+.ue-t{font-size:16px;margin:26px 0 8px}
+.ue-d{border:0;padding:0;width:min(860px,100vw);max-width:none;max-height:calc(100dvh - 40px);border-radius:20px;background:var(--card);color:var(--tx);box-shadow:0 30px 80px rgba(5,10,30,.4);overflow:auto;overscroll-behavior:contain}.ue-d::backdrop{background:rgba(5,10,30,.6)}
+.ue-k{position:sticky;top:0;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 22px;padding-top:max(14px,env(safe-area-inset-top,0px));background:var(--card);border-bottom:1px solid var(--bd)}.ue-k h2{margin:0;outline:none}
+.ue-b{padding:6px 22px calc(24px + env(safe-area-inset-bottom,0px))}.ue-b section{margin:20px 0 0;padding:0;border:0;box-shadow:none;background:none}.ue-b h3{font-size:16px;margin:0 0 6px}
+.ue-b dl{margin:0}.ue-b dl>div{display:grid;grid-template-columns:minmax(120px,1fr) 2fr;gap:12px;padding:8px 0;border-top:1px solid var(--bd)}.ue-b .eins{grid-template-columns:1fr}.ue-b dt{color:var(--mu)}.ue-b dd{margin:0;overflow-wrap:anywhere;white-space:pre-line}.ue-b .mg dd{color:var(--bad);font-weight:650}
+.ue-f{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px;margin-top:10px}.ue-f img{width:100%;height:120px;object-fit:cover;border-radius:10px}#ue-dm:empty{display:none}
+@media (max-width:760px){.uer{grid-template-columns:1fr;gap:8px}.ues .uer{grid-template-columns:1fr}.uez button{flex:1}.uer .del{justify-self:start}.ue-d{width:100vw;height:100dvh;max-height:none;border-radius:0;margin:0}.ue-k,.ue-b{padding-left:16px;padding-right:16px}}

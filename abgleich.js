@@ -20,7 +20,7 @@ async function up(vor){const ts=APP.updated||Date.now(),tx=await ENC.pack(JSON.s
 async function down(m,ask){const lu=APP.updated||0,roh=await W.data.load();if(!ask&&(APP.updated||0)!==lu){cState='decide';rem=m;return}
  if(ENC.fremd(roh)){if(ask)ENC.merk();await ENC.nimm(roh,m.updated);return}
  const j=await ENC.auf(roh);if(ask)await W.fs.writeFile(bkName('Geraet'),new TextEncoder().encode(await ENC.pack(JSON.stringify(APP),APP.updated)));await ENC.kopf(roh,j);
- const ts=Number(j.updated)||m.updated,A=applyImport(j),loc=APP.cur;if(!ask&&A.objs[loc])A.cur=loc;window.__webPull=!ask;window.__webDown=true;try{setApp(A)}finally{window.__webPull=window.__webDown=false}clearTimeout(cTimer);queued=false;APP.updated=ts;save(true);good(ts);try{stRebase()}catch(e){}show(PG)}
+ const ts=Number(j.updated)||m.updated,A=applyImport(j),loc=APP.cur;if(!ask&&A.objs[loc])objLt(A,loc);window.__webPull=!ask;window.__webDown=true;try{setApp(A)}finally{window.__webPull=window.__webDown=false}clearTimeout(cTimer);queued=false;APP.updated=ts;save(true);good(ts);try{stRebase()}catch(e){}show(PG)}
 /* Kern: Wer hat seit dem letzten Abgleich geändert? */
 async function sync(){let m=await W.data.meta();const lu=APP.updated||0,pr=await W.data.pruefe(m);if(pr==='gut')good(m.updated);else if(pr==='doppelt')m=await W.data.meta();
  if(!m){if(lu)await up();else{cState='ok';W.last=Date.now()}return}

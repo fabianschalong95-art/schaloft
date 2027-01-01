@@ -32,7 +32,7 @@ function normApp(){APP.mkt=Object.assign({vpi:'',vpiPrev:'',vpiMon:'',yoy:'2,6',
  APP.order=(APP.order||[]).filter(id=>APP.objs[id]);Object.keys(APP.objs).forEach(id=>{if(!APP.order.includes(id))APP.order.push(id)});
  if(!APP.objs[APP.cur])APP.cur=APP.order[0];
  Object.keys(APP.objs).forEach(id=>{const n=APP.objs[id].nk;if(n&&n.txa==='Sehr geehrte Damen und Herren,')n.txa='Guten Tag {NAME},'});
- APP.order.forEach(id=>{const o=APP.objs[id];o.id=id;o.name=o.name||'Objekt';o.addr=o.addr||'';o.eig=o.eig||'';o.units=o.units||[];o.events=o.events||[];o.repairs=o.repairs||[];o.tickets=Array.isArray(o.tickets)?o.tickets:[];o.tax=o.tax||{};o.pay=o.pay||{};o.vi=o.vi||{};o.vgl=o.vgl||'';o.fotos=o.fotos||[];o.units.forEach(u=>{if(!u.mtyp)u.mtyp='normal';['lastInc','idxBase','staffNext','kalt3','incAb','garage','kueche'].forEach(k=>{if(u[k]==null)u[k]=''})});o.nk=ensureNK(o.nk||{})})}
+ APP.order.forEach(id=>{const o=APP.objs[id];o.id=id;o.name=o.name||'Objekt';o.addr=o.addr||'';o.eig=o.eig||'';o.units=o.units||[];o.events=o.events||[];o.repairs=o.repairs||[];o.tickets=Array.isArray(o.tickets)?o.tickets:[];o.tax=o.tax||{};o.pay=o.pay||{};o.vi=o.vi||{};o.vgl=o.vgl||'';o.fotos=o.fotos||[];o.units.forEach(u=>{if(!u.mtyp)u.mtyp='normal';['lastInc','idxBase','staffNext','kalt3','incAb','garage','kueche'].forEach(k=>{if(u[k]==null)u[k]=''})});o.nk=ensureNK(o.nk||{})});objKontakte()}
 let APP=null;
 function loadApp(){let raw=null;try{raw=localStorage.getItem(APPKEY)}catch(e){}
  if(raw){try{APP=JSON.parse(raw)}catch(e){APP=null}}
@@ -704,7 +704,7 @@ document.addEventListener('input',e=>{const t=e.target;if(!t.classList||!t.class
 document.addEventListener('click',e=>{const t=e.target;
  if(t.id==='st-addu'){const o=cur();ZVO.add('s'+zvKey(o.units.push(newUnit('Wohnung '+(o.units.length+1),''))-1));syncAll();save();buildStammUnits();stSum()}
  if(t.dataset.sudel!==undefined)confirm2(t,'Sicher? Nochmal klicken',()=>removeUnit(+t.dataset.sudel));
- if(t.id==='ob-add'){const o=newObj('Neues Objekt');o.units=[newUnit('Wohnung 1','')];APP.objs[o.id]=o;APP.order.push(o.id);switchObj(o.id);const f=document.querySelector('#pg-stamm [data-ob="name"]');if(f){f.focus();f.select()}}
+ if(t.id==='ob-add'&&!objBusy()){const o=newObj('Neues Objekt');o.units=[newUnit('Wohnung 1','')];APP.objs[o.id]=o;APP.order.push(o.id);switchObj(o.id);const f=document.querySelector('#pg-stamm [data-ob="name"]');if(f){f.focus();f.select()}}
  if(t.id==='ob-del')confirm2(t,'Sicher? Objekt mit allen Daten löschen',()=>{if(APP.order.length<2)return;const id=APP.cur;APP.order=APP.order.filter(x=>x!==id);delete APP.objs[id];switchObj(APP.order[0])});
  if(t.dataset.obj!==undefined)switchObj(t.dataset.obj)});
 
@@ -1217,7 +1217,7 @@ document.addEventListener('click',e=>{const t=e.target,o=cur();
   $('ev-title').value='';$('ev-note').value='';$('ev-date').value='';evEditUi();setTimeout(()=>{if(/Änderungen gespeichert/.test($('ev-msg').textContent))$('ev-msg').textContent=''},5000);save();renderFrist()}
  if(t.dataset.evdel!==undefined)confirm2(t,'Sicher? Nochmal klicken',()=>{o.events.splice(+t.dataset.evdel,1);akkDel('e',+t.dataset.evdel);if(EVE>=0){EVE=-1;evEditUi()}save();renderFrist()});
  if(t.id==='ev-preadd'){const y=new Date().getFullYear();let n=0;document.querySelectorAll('[data-pre]').forEach(c=>{if(!c.checked)return;const p=PRESETS[+c.dataset.pre];if(!o.events.some(x=>x.title===p[0])){o.events.push({title:p[0],date:y+'-'+p[1],rep:p[2],unit:'',note:'',done:false});n++}});$('ev-msg').textContent=n+' Standard-Termin(e) hinzugefügt.';save();renderFrist()}
- if(t.id==='ev-ics'||t.id==='ev-icsall'){const all=t.id==='ev-icsall';const txt=makeIcs(all);saveBlob('Termine_'+(all?'alle_Objekte':String(o.name).replace(/[^A-Za-z0-9_-]+/g,'_'))+'.ics',new Blob([txt],{type:'text/calendar'})).then(()=>{$('ev-msg').textContent='Kalenderdatei gespeichert. Öffne sie, um die Termine in deinen Kalender zu importieren.'}).catch(()=>{$('ev-msg').textContent='Speichern abgebrochen.'})}
+ if(t.id==='ev-ics'){const txt=makeIcs();saveBlob('Termine_'+String(o.name).replace(/[^A-Za-z0-9_-]+/g,'_')+'.ics',new Blob([txt],{type:'text/calendar'})).then(()=>{$('ev-msg').textContent='Kalenderdatei gespeichert. Öffne sie, um die Termine in deinen Kalender zu importieren.'}).catch(()=>{$('ev-msg').textContent='Speichern abgebrochen.'})}
  if(t.id==='rp-add'){const de=$('rp-desc').value.trim(),da=$('rp-date').value;if(!de||!pDate(da)){$('rp-msg').textContent='Bitte Datum und Beschreibung eintragen.';return}
   const lk=$('rp-link').value.trim();if(lk&&!safeHttps(lk)){$('rp-msg').textContent='Der Link muss mit https:// beginnen.';return}
   o.repairs.push({date:da,unit:$('rp-unit').value,desc:de,firm:$('rp-firm').value.trim(),cost:$('rp-cost').value.trim(),art:$('rp-art').value,vt:$('rp-vt').value,status:$('rp-status').value,link:lk,tdat:$('rp-tdat').value,tvon:$('rp-tvon').value,tbis:$('rp-tbis').value});
@@ -1236,12 +1236,12 @@ document.addEventListener('change',e=>{const t=e.target,o=cur();
 const icsEsc=s=>String(s||'').replace(/\\/g,'\\\\').replace(/;/g,'\\;').replace(/,/g,'\\,').replace(/\r?\n/g,'\\n');
 function icsFold(l){const b=[];let s=l;while(s.length>72){b.push(s.slice(0,72));s=' '+s.slice(72)}b.push(s);return b.join('\r\n')}
 const icsD=s=>String(s).replace(/-/g,'');
-function makeIcs(all){const ids=all?APP.order:[APP.cur],now=new Date().toISOString().replace(/[-:]/g,'').replace(/\.\d+/,''),L=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//SchaLoft//DE','CALSCALE:GREGORIAN'];let n=0;
+function makeIcs(){const ids=[APP.cur],now=new Date().toISOString().replace(/[-:]/g,'').replace(/\.\d+/,''),L=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//SchaLoft//DE','CALSCALE:GREGORIAN'];let n=0;
  ids.forEach(id=>{const o=APP.objs[id],y=Math.round(P(o.nk.year)),ev=o.events.filter(e=>!e.done&&pDate(e.date)).slice();
   if(y){ev.push({title:'Abrechnung '+y+' erstellen (internes Ziel)',date:(y+1)+'-09-30',rep:'none'},{title:'Frist: Nebenkostenabrechnung '+y+' muss beim Mieter sein',date:(y+1)+'-12-31',rep:'none'})}
   unitEvents(o).forEach(x=>ev.push(x));
   applyOv(o,ev).forEach(e=>{const d=pDate(e.date),nx=addDaysD(d,1);
-   L.push('BEGIN:VEVENT','UID:'+uid('e')+'-'+(n++)+'@hausverwaltung.local','DTSTAMP:'+now,'DTSTART;VALUE=DATE:'+icsD(e.date),'DTEND;VALUE=DATE:'+icsD(isoD(nx)),icsFold('SUMMARY:'+icsEsc((all?o.name+': ':'')+e.title)));
+   L.push('BEGIN:VEVENT','UID:'+uid('e')+'-'+(n++)+'@hausverwaltung.local','DTSTAMP:'+now,'DTSTART;VALUE=DATE:'+icsD(e.date),'DTEND;VALUE=DATE:'+icsD(isoD(nx)),icsFold('SUMMARY:'+icsEsc(e.title)));
    const ds=[e.note,e.unit!==''&&e.unit!=null&&o.units[Number(e.unit)]?'Wohnung: '+o.units[Number(e.unit)].n:''].filter(Boolean).join(' / ');if(ds)L.push(icsFold('DESCRIPTION:'+icsEsc(ds)));
    if(e.rep==='yearly')L.push('RRULE:FREQ=YEARLY');if(e.rep==='monthly')L.push('RRULE:FREQ=MONTHLY');if(e.rep==='quarterly')L.push('RRULE:FREQ=MONTHLY;INTERVAL=3');if(e.rep==='halfyearly')L.push('RRULE:FREQ=MONTHLY;INTERVAL=6');
    L.push('BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:Erinnerung','TRIGGER:-P7D','END:VALARM','END:VEVENT')})});
@@ -3521,9 +3521,9 @@ async function gmGet(){if(GMX.busy)return;GMX.busy=true;const b=$('gm-get');b.di
   const neu=new Set(GMX.list.map(x=>x.id));GMX.list=GMX.list.concat(alt.filter(x=>x.pre&&!neu.has(x.id)));
   gmDraw();const n=gmOpen().length;gmMsg((n?n+(n===1?' neue Mail.':' neue Mails.'):'Keine neuen Mails.')+(d.nextPageToken?' Es werden nur die 50 neuesten Unterhaltungen angezeigt.':''))}
  catch(e){gmMsg(gmErr(e))}finally{GMX.busy=false;b.disabled=false}}
-const gmOpen=()=>{const s=(APP.gm&&APP.gm.seen)||[];return (GMX.list||[]).filter(m=>!s.includes(m.id))};
+const gmOpen=()=>{const s=(APP.gm&&APP.gm.seen)||[];return (GMX.list||[]).filter(m=>!s.includes(m.id)&&objMail(m)===APP.cur)};
 function gmDraw(){const e=$('gm-list');if(!e)return;e.innerHTML=gmOpen().map(m=>{const k=gmTicket(m.thread);
- return `<div class="gmr"><b>${esc(m.subject||'(ohne Betreff)')}</b><small>${esc([gmName(m),deDate(gmDay(m))].filter(Boolean).join(' · '))}${k?' · Antwort zu Ticket '+esc(k.t.nr)+(k.id!==APP.cur?' ('+esc(APP.objs[k.id].name)+')':''):''}</small><p>${esc(m.pre?m.pre.text.slice(0,200):gmSnip(m.snippet))}</p><div class="nwb">${k?`<button class="p" data-gmnote="${esc(m.id)}">An Ticket ${esc(k.t.nr)} anhängen</button>`:`<button class="p" data-gmtk="${esc(m.id)}">Ticket daraus machen</button>`}<button data-gmx="${esc(m.id)}">Ausblenden</button></div></div>`}).join('')}
+ return `<div class="gmr"><b>${esc(m.subject||'(ohne Betreff)')}</b><small>${esc([gmName(m),deDate(gmDay(m))].filter(Boolean).join(' · '))}${k?' · Antwort zu Ticket '+esc(k.t.nr):''}</small><p>${esc(m.pre?m.pre.text.slice(0,200):gmSnip(m.snippet))}</p><div class="nwb">${k?`<button class="p" data-gmnote="${esc(m.id)}">An Ticket ${esc(k.t.nr)} anhängen</button>`:`<button class="p" data-gmtk="${esc(m.id)}">Ticket daraus machen</button>`}<button data-gmx="${esc(m.id)}">Ausblenden</button></div></div>`}).join('')}
 /* Vorschautexte kommen mit HTML-Zeichen wie &#39; */
 function gmSnip(x){try{return new DOMParser().parseFromString(String(x||''),'text/html').body.textContent}catch(e){return ''}}
 function gmSrc(m){GMX.src=m?{thread:m.thread,msg:m.id,url:m.url}:null;GMX.obj=m?APP.cur:null;const e=$('tk-src');e.hidden=!m;e.firstElementChild.textContent=m?'Aus der Mail'+(gmName(m)?' von '+gmName(m):'')+' vom '+deDate(gmDay(m))+'. Bitte prüfen und speichern.':''}
@@ -4199,3 +4199,44 @@ document.addEventListener('click',e=>{const t=e.target,d=t&&t.dataset;if(!d)retu
 ['input','change'].forEach(n=>document.addEventListener(n,e=>{const t=e.target;if(!t||!t.closest||!t.closest('#pg-ueb'))return;if(t.dataset.uft!==undefined){const b=UBH.blobs[+t.dataset.uft];if(b)b.__t=t.value.trim()}setTimeout(()=>{if(t.id==='ubt'&&n==='change')ueForm();else if(t.dataset.ue===undefined)ueKopf()},0)}));
 {const r=RENDER.ueb;RENDER.ueb=function(){if(r)r();ueForm()}}
 {const p=ubhPrev;ubhPrev=function(){p();ueHint()}}
+
+/* ===== js/15_objekte.js ===== */
+/* SchaLoft 15: Trennung der Objekte. Regel: Jede Seite zeigt und ändert nur das gewählte Objekt.
+   Gemeinsam sind nur der Vermieter, die Einstellungen und der bundesweite Preisindex.
+   Beim Wechsel bleibt alles Angefangene (Formulare, Fotos, Belege, Schreiben, Unterschriften) bei seinem Objekt. */
+
+/* Schreiben: APP.lt gehört immer zum gewählten Objekt, die der anderen liegen in o.lt.
+   Ein neues Objekt startet mit der Hausordnung des bisherigen, aber ohne Namen und Beträge. */
+function objLt(A,nach){const von=A.cur,n=A.objs[nach];if(!n||von===nach)return;const alt=A.lt||{};if(A.objs[von])A.objs[von].lt=alt;
+ A.lt=n.lt||Object.fromEntries(Object.entries(alt).filter(([k])=>k.startsWith('hausord.')||k==='type'));delete n.lt;A.cur=nach}
+
+/* Kontakte galten bis V8.4 für alle Objekte. Einmalig verteilen: dorthin, wo die Firma in Reparaturen, Verträgen oder Schlüsseln steht, sonst zu jedem Objekt. */
+function objKontakte(){const K=APP.kon;if(!Array.isArray(K))return;const kl=x=>String(x||'').trim().toLowerCase();
+ K.forEach(k=>{const N=[k.firma,k.name].map(kl).filter(Boolean),da=APP.order.filter(id=>{const o=APP.objs[id];return [...(o.repairs||[]).map(r=>r.firm),...(o.vtr||[]).map(v=>v.name),...(o.sl||[]).map(s=>s.wer)].some(x=>N.includes(kl(x)))});
+  (da.length?da:APP.order).forEach(id=>{const o=APP.objs[id];o.kon=Array.isArray(o.kon)?o.kon:[];if(!N.length||!o.kon.some(q=>kl(q.firma||q.name)===kl(k.firma||k.name)))o.kon.push(Object.assign({},k,{id:uid('ko')}))})});
+ delete APP.kon}
+
+/* ===== Angefangenes je Objekt, nur im Arbeitsspeicher ===== */
+const OBJ_Z=()=>[[RPH,{blobs:[],urls:[],kinds:[],idx:null,pdf:null}],[RC,{blobs:[],urls:[],res:null,pdf:null,v:null}],[BT,{items:[],names:new Set(),used:new Set()}],[GR,{blobs:[],urls:[],pdf:null,text:'',f:null,ki:false,note:'',lvl:'o'}],[UBH,{blobs:[],urls:[],saved:new Set()}],[UBZ,{items:[]}],[TKF,{neu:[]}],[US,{d:{},s:''}],[GMX,{src:null,obj:null}],[AC,{k:{},msg:{}}],[RPA,{r:null,L:[],un:'',msg:''}]];
+const OBJ_F=['tk-titel','tk-art','tk-unit','tk-von','tk-date','tk-bis','tk-prio','tk-text','tk-fst','tk-fun','rp-date','rp-unit','rp-desc','rp-firm','rp-cost','rp-art','rp-vt','rp-status','rp-tdat','rp-tvon','rp-tbis','rp-link','rp-filter','ev-title','ev-note','ev-date','vt-name'];
+const OBJ_L={},OBJ_0={};
+const objBusy=()=>[RC,BT,GR,RPH,RPA].some(x=>x.busy)||UBZ.items.some(x=>x.state==='read');
+function objWeg(id){const z=OBJ_L[id]={s:[],f:{},u:$('ubfoto').files};
+ OBJ_Z().forEach(([o,leer],i)=>{const q=z.s[i]={};Object.keys(leer).forEach(k=>{q[k]=o[k];o[k]=leer[k]})});
+ OBJ_F.forEach(k=>{const e=$(k);if(e){z.f[k]=e.value;e.value=OBJ_0[k]||'';if(e.tagName==='SELECT'&&e.selectedIndex<0)e.selectedIndex=0}});$('ubfoto').value='';for(const k in MX)delete MX[k];rpStopCam();ubhStop()}
+function objHer(id){const z=OBJ_L[id];delete OBJ_L[id];if(z){OBJ_Z().forEach(([o],i)=>Object.assign(o,z.s[i]));if(z.u&&z.u.length)try{$('ubfoto').files=z.u}catch(e){}}TKF.obj=id;GR.obj=id;if(!z||!z.s.length||!GR.f)GR.year=(APP.objs[id].nk||{}).year;return z}
+function objBild(z){OBJ_F.forEach(k=>{const e=$(k);if(!e)return;const v=z&&z.f[k];if(v&&(e.tagName!=='SELECT'||[...e.options].some(o=>o.value===v)))e.value=v});
+ [rpPrev,rcRender,btRender,tkFneu,ubhPrev,ubzRender,gmDraw,()=>['lt','nk','vi'].forEach(mxDraw),()=>{const e=$('tk-src');if(e)e.hidden=!GMX.src},()=>['rc-msg','bt-msg','rp-msg','tk-msg','ev-msg','ubmsg','lt-msg','gm-msg','ubh-msg'].forEach(i=>{const m=$(i);if(m){m.textContent='';if(i==='ubh-msg')m.style.display='none'}})].forEach(f=>{try{f()}catch(e){console.error(e)}})}
+{const s=switchObj;switchObj=function(id){const alt=APP.cur;if(!APP.objs[id])return;if(id===alt)return s(id);
+ if(APP.objs[alt]&&objBusy()){fillObjSel();if(window.webToast)webToast('Einen Moment, hier wird noch etwas gelesen oder gespeichert. Wechsle danach das Objekt.');return}
+ editAus();objWeg(alt);if(!APP.objs[alt])delete OBJ_L[alt];objLt(APP,id);const z=objHer(id);window.__rpy='';window.__rpm='';s(id);objBild(z)}}
+/* Auch wenn geladene Daten ein anderes Objekt gewählt haben */
+{const s=setApp;setApp=function(A){const alt=APP.cur,neu=A&&A.cur;if(!neu||neu===alt)return s(A);editAus();objWeg(alt);s(A);objBild(objHer(APP.cur))}}
+OBJ_F.forEach(k=>{const e=$(k);if(e)OBJ_0[k]=e.value});
+
+/* Neue Meldungen in anderen Objekten: nur die Zahl in der Objektauswahl, keine Inhalte */
+const objNeu=id=>(APP.objs[id].tickets||[]).filter(t=>t.neu&&tkOpen(t)).length;
+{const m=objMenu;objMenu=function(){m();let n=0;APP.order.forEach(id=>{const k=id===APP.cur?0:objNeu(id),e=k&&document.querySelector(`[data-objopt="${CSS.escape(id)}"] small`);n+=k;if(e)e.insertAdjacentHTML('beforeend',` <b class="objneu">${k===1?'1 neue Meldung':k+' neue Meldungen'}</b>`)});
+ const b=$('objbtn');b.classList.toggle('neu',n>0);if(n)b.setAttribute('aria-label',b.getAttribute('aria-label')+', neue Meldungen in einem anderen Objekt')}}
+/* Mails: Gehört der Absender oder die Unterhaltung eindeutig zu einem anderen Objekt, erscheint die Mail nur dort */
+const objMail=m=>{const t=gmTicket(m.thread);if(t)return t.id;if(gmUnit(cur(),m)!==null)return APP.cur;const A=APP.order.filter(id=>gmUnit(APP.objs[id],m)!==null);return A.length===1?A[0]:APP.cur};

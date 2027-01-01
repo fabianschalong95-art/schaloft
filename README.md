@@ -2,4 +2,4 @@
 
 Hausverwaltungs-App (V8.3). Nur Programmcode, keine Daten. Daten liegen im Google Drive des Nutzers.
 
-Die Dateien hier sind gebaut. `app.js` enthält der Reihe nach die Quelldateien `js/01` bis `js/13`, die übrigen Dateien sind unverändert.
+Die Dateien hier sind gebaut, bitte nicht direkt ändern. `app.js` enthält der Reihe nach die Quelldateien `js/01` bis `js/13`, die übrigen Dateien sind unverändert.

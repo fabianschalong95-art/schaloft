@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <title>SchaLoft</title>
 <meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-4PGaZy3plUVBosSuI06Q2W1cPHZRQ3JhYnXtFZVy2I8=' 'sha256-2sxplq7sDCjWiiB2oLUg09auieic7CXvVNCLCMWJf80=' 'sha256-YF4mnP/PAVwammlM/YElnd8zC4prxfs0nc9MyfDt9v4='; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' blob:; frame-src 'self' blob: data:; object-src 'none'; base-uri 'none'; form-action 'none'; connect-src 'self' data: blob: https://www.googleapis.com https://oauth2.googleapis.com https://gmail.googleapis.com https://generativelanguage.googleapis.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-4PGaZy3plUVBosSuI06Q2W1cPHZRQ3JhYnXtFZVy2I8=' 'sha256-2sxplq7sDCjWiiB2oLUg09auieic7CXvVNCLCMWJf80=' 'sha256-P0lPVeR/cMTRYetp7Mm60QcyZnBntMF3WxoCr/+wmrc='; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' blob:; frame-src 'self' blob: data:; object-src 'none'; base-uri 'none'; form-action 'none'; connect-src 'self' data: blob: https://www.googleapis.com https://oauth2.googleapis.com https://gmail.googleapis.com https://generativelanguage.googleapis.com">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><meta name="theme-color" content="#1d4ed8"><meta name="apple-mobile-web-app-title" content="SchaLoft">
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%3E%3Cdefs%3E%3ClinearGradient%20id='g'%20x1='0'%20y1='0'%20x2='1'%20y2='1'%3E%3Cstop%20offset='0'%20stop-color='%233b82f6'/%3E%3Cstop%20offset='1'%20stop-color='%231d4ed8'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect%20width='32'%20height='32'%20rx='9'%20fill='url%28%23g%29'/%3E%3Cpath%20d='M7%2016.5%2016%208.5l9%208'%20fill='none'%20stroke='white'%20stroke-width='2.4'%20stroke-linecap='round'%20stroke-linejoin='round'/%3E%3Cpath%20d='M10.5%2015.5V23h11v-7.5'%20fill='none'%20stroke='white'%20stroke-width='2.2'%20stroke-linecap='round'%20stroke-linejoin='round'/%3E%3Crect%20x='14'%20y='17.5'%20width='4'%20height='5.5'%20rx='1'%20fill='white'%20opacity='.9'/%3E%3C/svg%3E">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -739,7 +739,7 @@ main{padding-bottom:96px!important}#lk-btn{bottom:74px!important}#pdf-toast,#sv-
 <a class="tile" href="#vi" data-go="vi"><b>Verbrauchsinformation</b><span>Monatliche Information zu Heizung und Wasser</span></a>
 <a class="tile" href="#backup" data-go="backup"><b>Einstellungen</b><span>Google Drive, Geräte, Sicherung und Sperre</span></a>
 </div>
-<p class="note" id="s-ver" style="margin:14px 0 0">SchaLoft V6.5<span id="web-ver"></span></p>
+<p class="note" id="s-ver" style="margin:14px 0 0">SchaLoft V7.0<span id="web-ver"></span></p>
 <section id="s-objs" style="display:none!important"><h2>Objekte</h2><div id="s-objlist"></div></section>
 </div>
 
@@ -956,7 +956,7 @@ main{padding-bottom:96px!important}#lk-btn{bottom:74px!important}#pdf-toast,#sv-
 <div id="abp-act" style="display:none"><div style="max-width:320px"><label for="abp-t">Passwort testen</label><input id="abp-t" type="password" autocomplete="off"></div><p style="margin:8px 0;display:flex;gap:8px;flex-wrap:wrap"><button id="abp-test">Passwort testen</button><button id="abp-off">Schutz ausschalten</button></p></div>
 <div id="abp-msg" class="hint o" style="display:none"></div></div>
 <h3 style="margin:16px 0 6px;font-size:15px">Manuelle Backups im Ordner</h3>
-<p class="note" style="margin-top:0">Backups, die du mit „Backup der Daten im Ordner ablegen“ (oben unter Ablageordner) gespeichert hast, und Stände, die nach einem Konflikt aufgehoben wurden. Gelöschte Dateien gehen in den Papierkorb und lassen sich dort zurückholen.</p>
+<p class="note" style="margin-top:0">Backups, die du mit „Backup der Daten im Ordner ablegen“ (unter Erweitert, Ablageordner) gespeichert hast, und Stände, die nach einem Konflikt aufgehoben wurden. Gelöschte Dateien gehen in den Papierkorb und lassen sich dort zurückholen.</p>
 <p style="margin:6px 0"><button id="mb-load">Liste aktualisieren</button> <button id="mb-all">Alle auswählen</button> <button id="mb-del">In den Papierkorb</button></p>
 <div id="mb-list"></div>
 <div style="max-width:260px;margin-top:8px"><label>Automatische Backups behalten für (Tage)</label><input class="n" id="ab-keep" value="7"></div>
@@ -1532,7 +1532,7 @@ function mkTransfer(){const J=window.jspdf&&window.jspdf.jsPDF;if(!J)return null
  chk(10);box(L,y,'Fotos wurden aufgenommen, Anzahl:',false);line(L+66,L+90);y+=8;
  if(S.ubx){chk(12);d.setFont('helvetica','bold');d.text('Bemerkungen:',L,y);y+=5;d.setFont('helvetica','normal');const bt=d.splitTextToSize(S.ubx,Rr-L);chk(bt.length*5);d.text(bt,L,y);y+=bt.length*5+3}
  chk(46);y+=3;const t=d.splitTextToSize('Die Beteiligten bestätigen, dass Zustand, Ausstattung, Schlüssel und Zählerstände wie oben festgehalten wurden. Mängel, die bei der Übergabe nicht erkennbar waren, bleiben vorbehalten. Die Zählerstände dienen als Grundlage der Zwischenablesung nach § 9b HeizkostenV.',Rr-L);d.setFontSize(9);d.text(t,L,y);y+=t.length*4.6+18;
- [['Mieter (Auszug)',L],['Mieter (Einzug)',L+62],['Vermieter',L+124]].forEach(a=>{d.setDrawColor(60);d.line(a[1],y,a[1]+52,y);d.setFontSize(8.5);d.text(a[0]+', Ort, Datum, Unterschrift',a[1],y+4.5)});
+ [['Mieter (Auszug)',L],['Mieter (Einzug)',L+62],['Vermieter',L+124]].forEach((a,k)=>{if(window.ubSig)ubSig(d,k,a[1],y);d.setDrawColor(60);d.line(a[1],y,a[1]+52,y);d.setFontSize(8.5);d.text(a[0]+', Ort, Datum, Unterschrift',a[1],y+4.5)});
  return d}
 function mkPdf(li){
  const J=window.jspdf&&window.jspdf.jsPDF;if(!J)return null;
@@ -1573,11 +1573,11 @@ function mkPdf(li){
  d.setFont('helvetica','normal');d.setFontSize(10);
  if(b>0){
   para('Aus der Abrechnung ergibt sich eine Nachzahlung von '+fe(b)+'. Bitte überweisen Sie den Betrag bis zum '+fd+' auf folgendes Konto:');
-  chk(24);d.setFont('helvetica','bold');
+  chk(36);const gy=y;d.setFont('helvetica','bold');
   d.text('Kontoinhaber: '+(S.vn||''),L+4,y);y+=5.5;
   d.text('IBAN: '+(S.iban||''),L+4,y);y+=5.5;
   if(S.bic){d.text('BIC: '+S.bic,L+4,y);y+=5.5}
-  d.text('Verwendungszweck: Nebenkosten '+yr+' '+u.n,L+4,y);y+=9;d.setFont('helvetica','normal');
+  d.text('Verwendungszweck: Nebenkosten '+yr+' '+u.n,L+4,y);y+=9;if(window.giroQr)y=Math.max(y,giroQr(d,Rr,gy,{name:S.vn,iban:S.iban,bic:S.bic,betrag:b,zweck:'Nebenkosten '+yr+' '+u.n}));d.setFont('helvetica','normal');
  }else if(b<0){
   para('Aus der Abrechnung ergibt sich ein Guthaben zu Ihren Gunsten von '+fe(-b)+'. Damit wir Ihnen den Betrag überweisen können, teilen Sie uns bitte Ihre IBAN mit (zum Beispiel per E-Mail oder als Antwort auf dieses Schreiben).');
  }else{
@@ -2049,7 +2049,7 @@ function Lt(){const J=window.jspdf&&window.jspdf.jsPDF;if(!J)return null;
  o.gap=n=>{y+=n};
  o.row=(a,b,bold,ind)=>{chk();d.setFont('helvetica',bold?'bold':'normal');d.setFontSize(10);d.text(String(a),L+(ind||0),y);if(b!=null&&b!=='')d.text(String(b),Rr,y,{align:'right'});y+=5.8};
  o.rule=()=>{d.setDrawColor(150);d.line(L,y-3.6,Rr,y-3.6)};
- o.konto=zw=>{chk(26);d.setFont('helvetica','bold');d.setFontSize(10);[['Kontoinhaber',APP.vm.name],['IBAN',APP.vm.iban],APP.vm.bic?['BIC',APP.vm.bic]:null,zw?['Verwendungszweck',zw]:null].filter(Boolean).forEach(a=>{d.text(a[0]+': '+(a[1]||''),L+4,y);y+=5.5});d.setFont('helvetica','normal');y+=3};
+ o.konto=(zw,be)=>{chk(be>0?36:26);const gy=y;d.setFont('helvetica','bold');d.setFontSize(10);[['Kontoinhaber',APP.vm.name],['IBAN',APP.vm.iban],APP.vm.bic?['BIC',APP.vm.bic]:null,zw?['Verwendungszweck',zw]:null].filter(Boolean).forEach(a=>{d.text(a[0]+': '+(a[1]||''),L+4,y);y+=5.5});d.setFont('helvetica','normal');y+=3;if(be>0&&window.giroQr)y=Math.max(y,giroQr(d,Rr,gy,{name:APP.vm.name,iban:APP.vm.iban,bic:APP.vm.bic,betrag:be,zweck:zw}))};
  o.title=t=>{d.setFont('helvetica','bold');d.setFontSize(16);d.text(t,105,y+4,{align:'center'});y+=14;d.setFontSize(10);d.setFont('helvetica','normal')};o.getY=()=>y;o.addY=n=>{y+=n};
  o.sign=(lab)=>{chk(24);y+=14;d.setDrawColor(60);d.line(L,y,L+70,y);d.setFontSize(8.5);d.text(lab,L,y+4.5);d.setFontSize(10);y+=8};
  o.close=()=>{chk(30);y+=2;d.setFontSize(10);d.setFont('helvetica','normal');d.text(S.txg||'Mit freundlichen Grüßen',L,y);y+=16;d.text(APP.vm.name||'',L,y);y+=6};
@@ -2203,7 +2203,7 @@ function LTB_mv(c,v){const L=Lt(),d=L.d,pre=v('vor')==='ja',u=c.u,vm=APP.vm,bl=(
  LP('Der Mieter leistet eine Mietsicherheit von '+(ka?fe(ka):'________ €')+' (höchstens drei Nettokaltmieten ohne Betriebskosten, § 551 BGB). Er darf sie in drei gleichen monatlichen Teilbeträgen zahlen; die erste Rate ist zu Beginn des Mietverhältnisses fällig, die weiteren mit den folgenden Mieten. Der Vermieter legt die Kaution getrennt von seinem Vermögen bei einem Kreditinstitut zu dem für Spareinlagen mit dreimonatiger Kündigungsfrist üblichen Zinssatz an; die Erträge stehen dem Mieter zu und erhöhen die Sicherheit. Der Mieter darf die Kaution nicht mit der laufenden Miete verrechnen. Der Vermieter rechnet nach Beendigung des Mietverhältnisses und Rückgabe innerhalb angemessener Frist ab (in der Regel bis zu sechs Monate). Er darf einen angemessenen Teil für noch zu erwartende Nebenkostennachzahlungen zurückbehalten.');
  S1('Übergabe, Zustand und Energieausweis');
  LP('Die Wohnung wird in dem besichtigten Zustand übergeben. Der Zustand und die Zählerstände werden in einem gemeinsamen Übergabeprotokoll festgehalten, das Anlage dieses Vertrags wird. Erkennbare Mängel sind im Protokoll zu vermerken. Mängel, die bei Übergabe nicht erkennbar waren, zeigt der Mieter dem Vermieter innerhalb von zwei Wochen schriftlich oder in Textform an.');
- {const ea=String(v('ea_art')||'');LP('Energieausweis (§ 80 GEG): '+(ea&&!ea.startsWith('liegt')?'Der Vermieter hat dem Mieter vor Vertragsschluss einen '+ea+' vorgelegt. Angaben: Endenergiebedarf bzw. -verbrauch '+bl(v('ea_wert'),8)+' kWh/(m²·a), Energieeffizienzklasse '+bl(v('ea_klasse'),3)+', wesentlicher Energieträger '+bl(v('ea_traeger'),14)+', Baujahr des Gebäudes '+bl(v('ea_bj'),6)+'.':'Der Energieausweis liegt dem Mieter vor oder wird ihm unverzüglich in Kopie ausgehändigt: Art ________, Endenergie ______ kWh/(m²·a), Klasse ___, Energieträger ____________, Baujahr ______.'))}
+ {const ea=String(v('ea_art')||'');LP('Energieausweis (§ 80 GModG): '+(ea&&!ea.startsWith('liegt')?'Der Vermieter hat dem Mieter vor Vertragsschluss einen '+ea+' vorgelegt. Angaben: Endenergiebedarf bzw. -verbrauch '+bl(v('ea_wert'),8)+' kWh/(m²·a), Energieeffizienzklasse '+bl(v('ea_klasse'),3)+', wesentlicher Energieträger '+bl(v('ea_traeger'),14)+', Baujahr des Gebäudes '+bl(v('ea_bj'),6)+'.':'Der Energieausweis liegt dem Mieter vor oder wird ihm unverzüglich in Kopie ausgehändigt: Art ________, Endenergie ______ kWh/(m²·a), Klasse ___, Energieträger ____________, Baujahr ______.'))}
  S1('Nutzung, Tiere und Untervermietung');
  LP('Die Wohnung darf nur zu Wohnzwecken genutzt werden. Eine berufliche oder gewerbliche Nutzung, die nach außen in Erscheinung tritt, bedarf der Zustimmung des Vermieters. Der Mieter darf die Wohnung nur mit Zustimmung des Vermieters ganz oder teilweise untervermieten oder Dritten überlassen. Ausgenommen sind Angehörige und Besuch. Bei berechtigtem Interesse (§ 553 BGB) darf der Vermieter die Zustimmung nur aus wichtigem Grund verweigern; er kann einen angemessenen Untermietzuschlag verlangen. Beherbergungsangebote über Online-Plattformen sind ohne Zustimmung nicht erlaubt. '+(pre?v('tiere'):'Kleintiere sind erlaubt, Hunde und Katzen nur mit Zustimmung des Vermieters.')+' Die Zustimmung wird nach Abwägung der Interessen im Einzelfall erteilt.');
  LP('Der Mieter nimmt auf die Hausgemeinschaft Rücksicht und beachtet die Hausordnung (Anlage). Balkon, Terrasse und Außenflächen dürfen so genutzt werden, dass Dritte nicht beeinträchtigt werden. Das Anbringen von Außenantennen, Satellitenschüsseln, Schildern und Markisen an der Fassade bedarf der Zustimmung des Vermieters.');
@@ -2248,7 +2248,7 @@ function LTB_mv(c,v){const L=Lt(),d=L.d,pre=v('vor')==='ja',u=c.u,vm=APP.vm,bl=(
    ['Betriebskosten','Nur umlegen, was im Vertrag steht und in der BetrKV genannt ist. Kabelanschluss ist seit 1.7.2024 nicht mehr umlagefähig. Abrechnung innerhalb von zwölf Monaten nach Abrechnungsende, sonst entfällt die Nachforderung.'],
    ['Übergabeprotokoll','Zählerstände, Schlüssel, Zustand und Mängel mit Fotos festhalten, von beiden unterschreiben lassen. Es entscheidet später über die Kaution und Renovierung.'],
    ['Wohnungsgeberbestätigung','Innerhalb von zwei Wochen nach Einzug dem Mieter aushändigen (§ 19 BMG). Fehlt sie, droht ein Bußgeld.'],
-   ['Energieausweis','Spätestens bei der Besichtigung vorlegen und bei Vertragsschluss aushändigen (GEG).'],
+   ['Energieausweis','Spätestens bei der Besichtigung vorlegen und nach Vertragsschluss aushändigen (§ 80 GModG).'],
    ['Unwirksame Klauseln vermeiden','Keine starren Renovierungsfristen, keine Farbvorgaben, kein pauschales Haustierverbot, kein Kündigungsverzicht über vier Jahre, keine Quotenabgeltung. Eine unwirksame Teilklausel kann die ganze Klausel kippen.'],
    ['Wichtige Fristen','Mieterhöhung: Jahres- und 15-Monats-Sperre beachten, Zustimmungsfrist zwei Monate. Nebenkosten: Frist zwölf Monate. Vorauszahlungen nach Abrechnung anpassen.'],
    ['Versicherungen und Ablage','Gebäude-, Haus- und Grundbesitzerhaftpflicht-Versicherung prüfen. Vertrag, Protokolle und Abrechnungen mindestens bis drei Jahre nach Vertragsende, steuerlich zehn Jahre aufbewahren.']
@@ -2294,7 +2294,7 @@ const LTB={
   if(st===1)L.para('Möglicherweise haben Sie die Zahlung übersehen. Bitte überweisen Sie den offenen Betrag bis zum '+fr+' auf das folgende Konto:');
   if(st===2)L.para('Ich fordere Sie hiermit auf, den Gesamtbetrag von '+fe(ges)+' bis spätestens '+fr+' auf das folgende Konto zu überweisen:');
   if(st===3)L.para('Ich setze Ihnen letztmalig eine Frist bis zum '+fr+'. Bitte überweisen Sie den Gesamtbetrag von '+fe(ges)+' bis dahin auf das folgende Konto:');
-  L.konto('Miete '+(c.u.n||''));
+  L.konto('Miete '+(c.u.n||''),ges);
   if(st>=2&&bs!==null)L.small('Auf den offenen Betrag laufen bis zur vollständigen Zahlung weitere Verzugszinsen in Höhe von fünf Prozentpunkten über dem Basiszinssatz (§ 288 Abs. 1 BGB).');
   if(st===1)L.para('Sollten Sie die Zahlung bereits veranlasst haben, betrachten Sie dieses Schreiben bitte als gegenstandslos. Wenn es Gründe für die verspätete Zahlung gibt, melden Sie sich gerne bei mir, damit wir eine Lösung finden.');
   if(st===2)L.para('Nach Ablauf der Frist behalte ich mir weitere Schritte vor. Sollten Sie bereits gezahlt haben, ist dieses Schreiben gegenstandslos.');
@@ -2310,7 +2310,7 @@ const LTB={
   if(st===1)L.para('Möglicherweise haben Sie die Zahlung übersehen. Bitte überweisen Sie den Betrag bis zum '+fr+' auf das folgende Konto:');
   if(st===2)L.para('Ich fordere Sie hiermit auf, den Gesamtbetrag von '+fe(ges)+' bis spätestens '+fr+' auf das folgende Konto zu überweisen:');
   if(st===3)L.para('Ich setze Ihnen letztmalig eine Frist bis zum '+fr+'. Bitte überweisen Sie den Gesamtbetrag von '+fe(ges)+' bis dahin auf das folgende Konto:');
-  L.konto(bz+' '+(c.u.n||''));
+  L.konto(bz+' '+(c.u.n||''),ges);
   if(st===1)L.para('Sollten Sie die Zahlung bereits veranlasst haben, betrachten Sie dieses Schreiben bitte als gegenstandslos.');
   if(st===2)L.para('Nach Ablauf der Frist behalte ich mir weitere Schritte vor. Sollten Sie bereits gezahlt haben, ist dieses Schreiben gegenstandslos.');
   if(st===3)L.para('Geht der Betrag bis zum genannten Termin nicht vollständig bei mir ein, werde ich die Forderung auf dem Rechtsweg geltend machen (zum Beispiel im gerichtlichen Mahnverfahren) und weitere mietrechtliche Schritte prüfen. Dadurch können zusätzliche Kosten entstehen. Sollten Sie bereits gezahlt haben, ist dieses Schreiben gegenstandslos.');
@@ -3526,7 +3526,7 @@ function wartNext(w){const fx=pDate(w.nxt);if(fx)return fx;const d=pDate(w.last)
 function wartDone(w){const f=pDate(w.nxt),heute=w.last===tdyISO();w.last=tdyISO();const m=Math.round(Number(String(w.intv).replace(',','.'))*12),td=dayStart();if(!f)return;if(!(m>0)){w.nxt='';return}
  if(f>td&&(heute||f>addDaysD(td,Math.round(m*15.2))))return;let k=1;while(addMonthsD(f,m*k)<=td)k++;w.nxt=isoD(addMonthsD(f,m*k))}
 function wartEvents(){const o=cur();if(!o.wart)return[];wartFix(o);return o.wart.filter(w=>w.on&&wartNext(w)).map(w=>({date:isoD(wartNext(w)),title:'Fällig: '+w.name,rep:'none',unit:''}))}
-const _ae3=autoEvents;autoEvents=function(){return _ae3().concat(wartEvents(),rgEvents(),rpaEvents(),window.vtrEvents?vtrEvents():[])};
+const _ae3=autoEvents;autoEvents=function(){return _ae3().concat(wartEvents(),rgEvents(),rpaEvents(),window.vtrEvents?vtrEvents():[],window.hausEvents?hausEvents():[])};
 function wartRender(){const e=$('wt-list');if(!e)return;const o=cur(),W=wartInit(o),td=dayStart();
  e.innerHTML=W.map((w,i)=>{const n=wartNext(w),dd=n?Math.round((n-td)/864e5):null,st=!w.on?'':!n?'Datum der letzten Durchführung eintragen':dd<0?'überfällig seit '+(-dd)+' Tagen':dd<=60?'fällig in '+dd+' Tagen':'in Ordnung';
   const iv=(WIV.find(x=>Number(x[0].replace(',','.'))===Number(String(w.intv).replace(',','.')))||['','alle '+String(w.intv).replace('.',',')+' Jahre'])[1],b=!w.on?['e','Aus']:!n?['v','Datum fehlt']:dd<0?['x','Überfällig']:dd<=60?['v',dd===0?'Heute fällig':dd===1?'Morgen fällig':'In '+dd+' Tagen']:['','In Ordnung'];
@@ -5089,6 +5089,7 @@ function dkAll(){const o=cur(),L=[],seen=new Set(),add=(t,unit,kat,pfad,x)=>{if(
  const names=o.units.map(u=>u.n);(o.fotos||[]).forEach(x=>{const k=DOK(x.art);add(x.t,names.includes(x.wo)?x.wo:'Haus',k,x.pfad,{jahr:String(x.jahr||String(x.t||'').slice(0,4)),info:k==='Rechnungen'?[x.wo,P(x.wert)?fe(P(x.wert)):''].filter(Boolean).join(', '):[x.art,x.pos].filter(Boolean).join(', ')})});
  [o.nk].concat((o.jarch||[]).map(a=>a.nk)).filter(Boolean).forEach(n=>(n.costs||[]).forEach(c=>(c.belege||[]).concat(c.datei?[{pfad:c.datei,d:c.d}]:[]).forEach(b=>add(b.t||b.d||c.d,'Haus','Rechnungen',b.pfad,{jahr:String(n.year||''),info:c.n}))));
  (o.tickets||[]).forEach(t=>(t.fotos||[]).forEach(f=>add(t.date,un(t.unit),'Tickets',f.pfad,{info:'Ticket '+(t.nr||'')+': '+t.titel})));
+ ((o.ea||{}).pf||[]).forEach(f=>add(f.t,'Haus','Energieausweis',f.pfad,{}));
  (o.vtr||[]).forEach(v=>(v.pf||[]).forEach(f=>add(f.t,'Haus','Verträge',f.pfad,{info:[v.art,v.name].filter(Boolean).join(', ')})));
  (o.repairs||[]).forEach(r=>[].concat(r.fotos||[],r.rech||[]).forEach(f=>f&&add(r.date,un(r.unit),'Reparaturen',f.pfad,{info:r.desc})));
  (o.vr||[]).forEach(v=>{(v.kauf||[]).forEach(k=>(k.pf||[]).forEach(p=>add(k.d,'Haus','Rechnungen',p.pfad,{info:v.n})));Object.keys(v.end||{}).forEach(y=>((v.end[y]||{}).pf||[]).forEach(p=>add(y+'-12-31','Haus','Vorräte',p.pfad,{jahr:y,info:'Bestand '+v.n})))});
@@ -5223,7 +5224,7 @@ window.__v16=true;try{syncUnits();calc()}catch(e){console.error(e)}
  pop.addEventListener('click',e=>{e.stopPropagation();const b=e.target.closest('[data-si]');if(b&&!b.disabled)pick(+b.dataset.si)});
  window.addEventListener('scroll',e=>{if(sel&&!(e.target instanceof Node&&pop.contains(e.target)))close()},true);window.addEventListener('resize',()=>close());window.addEventListener('blur',()=>close());window.addEventListener('hashchange',()=>close())})();
 </script>
-<script src="anmeldung.js"></script><script src="verschluesselung.js"></script><script src="mail.js"></script><script src="kalender.js"></script><script src="vertraege.js"></script><script src="datum.js"></script><script src="ki.js"></script><script src="geraete.js"></script><script src="mieterpost.js"></script><script src="pflege.js"></script><script src="abgleich.js"></script>
+<script src="anmeldung.js"></script><script src="verschluesselung.js"></script><script src="mail.js"></script><script src="kalender.js"></script><script src="vertraege.js"></script><script src="datum.js"></script><script src="ki.js"></script><script src="geraete.js"></script><script src="mieterpost.js"></script><script src="pflege.js"></script><script src="abgleich.js"></script><script src="komfort.js"></script><script src="haus.js"></script>
 <div id="ck-modal"><div></div></div>
 <div id="fp-modal"><div></div></div>
 <div id="st-modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:99;align-items:center;justify-content:center"><div style="background:#fff;border-radius:10px;padding:20px 22px;max-width:420px;width:90%;box-shadow:0 8px 30px rgba(0,0,0,.3)"><b style="font-size:1.1em">Änderungen speichern?</b><p style="margin:10px 0 16px">Du hast auf dieser Seite Daten geändert. Möchtest du sie speichern?</p><div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end"><button id="st-m-cancel">Abbrechen</button><button id="st-m-disc">Nicht speichern</button><button class="p" id="st-m-save">Speichern</button></div></div></div>

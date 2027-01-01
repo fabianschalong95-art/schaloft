@@ -3340,10 +3340,20 @@ function grpRestore(){try{const o=JSON.parse(localStorage.getItem('setg')||'[]')
 const _rb4=RENDER.backup;RENDER.backup=function(){_rb4();if(!window.__grpInit){window.__grpInit=1;grpRestore()}};
 
 /* ===== Kopf der Startseite: Haus, Name, Mieten des Monats ===== */
-/* Wohnungen von unten nach oben, höchstens 5 Stockwerke, bei mehr Wohnungen nebeneinander */
-function hausBild(M){const n=M.length,sp=Math.ceil(n/5),st=Math.ceil(n/sp),W=96,rh=st>3?17:21,dh=26,hy=dh+st*rh+13,b=sp>1?Math.min(15,(W-26)/(sp)-5):16;let f='';
- M.forEach((x,i)=>{const r=Math.floor(i/sp),c=i%sp,y=dh+(st-1-r)*rh+5,F=sp>1?[14+(W-28)/sp*(c+.5)-b/2]:[21,W-21-b];
-  f+='<g><title>'+esc(x.n+': '+(x.z==='an'?'Miete ist da':x.z==='leer'?'keine Miete erwartet':'Miete noch offen'))+'</title>'+F.map(k=>'<rect class="f '+x.z+'" style="--n:'+i+'" x="'+k.toFixed(1)+'" y="'+y+'" width="'+b.toFixed(1)+'" height="'+(rh-8)+'" rx="2"/>').join('')+'</g>'});
+/* Stockwerk aus dem Namen der Wohnung: UG -1, EG 0, 1. OG 1, DG 90. Steht keins im Namen, kommt null */
+function stockwerk(name){const t=' '+String(name||'').toLowerCase().replace(/ß/g,'ss')+' ',w=k=>new RegExp('(^|[^a-zäöü])('+k+')(?![a-zäöü])').test(t);
+ const z=(k,std)=>{const m=new RegExp('(\\d+)\\s*\\.?\\s*('+k+')(?![a-zäöü])').exec(t);if(m)return +m[1];const i=['erste','zweite','dritte','vierte','fünfte'].findIndex(x=>new RegExp(x+'[a-z]?\\s+('+k+')').test(t));return i>=0?i+1:w(k)?std:null};
+ if(w('dg|dachgeschoss|dachgeschosswohnung|dach|dachwohnung|dachstudio|mansarde|mansardenwohnung|penthouse|spitzboden'))return 90;
+ const u=z('ug|untergeschoss',1);if(u)return -u;if(w('kg|keller|kellergeschoss|kellerwohnung|souterrain|tiefparterre'))return -1;
+ if(w('eg|erdgeschoss|erdgeschosswohnung|parterre|hochparterre'))return 0;
+ return z('og|obergeschoss|stock|stockwerk|etage',1)}
+/* Stockwerke von unten nach oben. Gleicher Stock steht nebeneinander, links vor rechts. Ohne Stockwerk im Namen zählt die Reihenfolge der Stammdaten. */
+function hausReihen(M){const se=x=>/links|\bli\b/i.test(x.n)?0:/rechts|\bre\b/i.test(x.n)?2:1,L=M.map((x,i)=>{const s=stockwerk(x.n);return {x,i,s:s===null?50+i/100:s}}).sort((a,b)=>a.s-b.s||se(a.x)-se(b.x)||a.i-b.i),R=[];
+ L.forEach((l,i)=>{if(i&&L[i-1].s===l.s)R[R.length-1].push(l.x);else R.push([l.x])});
+ if(R.length<=5)return R;const sp=Math.ceil(M.length/5),K=[];for(let i=0;i<L.length;i+=sp)K.push(L.slice(i,i+sp).map(l=>l.x));return K}
+function hausBild(M){const R=hausReihen(M),st=R.length,W=96,rh=st>3?17:21,dh=26,hy=dh+st*rh+13;let f='',nr=0;
+ R.forEach((Z,r)=>Z.forEach((x,c)=>{const sp=Z.length,b=sp>1?Math.max(3,Math.min(15,(W-26)/sp-5)):16,y=dh+(st-1-r)*rh+5,F=sp>1?[14+(W-28)/sp*(c+.5)-b/2]:[21,W-21-b];
+  f+='<g><title>'+esc(x.n+': '+(x.z==='an'?'Miete ist da':x.z==='leer'?'keine Miete erwartet':'Miete noch offen'))+'</title>'+F.map(k=>'<rect class="f '+x.z+'" style="--n:'+nr+'" x="'+k.toFixed(1)+'" y="'+y+'" width="'+b.toFixed(1)+'" height="'+(rh-8)+'" rx="2"/>').join('')+'</g>';nr++}));
  return '<svg viewBox="0 0 '+W+' '+(hy+2)+'" aria-hidden="true"><path class="dach" d="M4 '+(dh+1)+' L48 2 L92 '+(dh+1)+'Z"/><rect class="wand" x="11" y="'+dh+'" width="74" height="'+(hy-dh)+'"/>'+f+'<rect class="tuer" x="42" y="'+(hy-12)+'" width="12" height="12" rx="1.5"/><circle class="knauf" cx="51" cy="'+(hy-6)+'" r="1"/><path class="boden" d="M2 '+hy+'H94"/></svg>'}
 function heroBuild(){const pg=$('pg-start'),h1=pg&&pg.querySelector('h1');if(!h1)return;let hero=pg.querySelector('.hero');
  if(!hero){const sub=h1.nextElementSibling;if(sub&&sub.tagName==='P')sub.remove();hero=document.createElement('div');hero.className='hero';h1.before(hero);hero.innerHTML='<a class="haus" href="#mon" data-go="mon" aria-label="Mieteingang öffnen"></a><div class="ht"><p id="s-mi"></p></div><div class="chips"></div>';hero.querySelector('.ht').prepend(h1)}

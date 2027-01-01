@@ -131,7 +131,10 @@ const fs={
 async function openDrive(p){const w=window.open('about:blank','_blank');try{const o=outOf(segs(p));let u;if(o&&!o.dir){const x=await oGet(o.n);u=URL.createObjectURL(new Blob([x.data],{type:mimeOf(x.path)}))}
   else{let f=await look(p);if(!f){await index(0);f=find(segs(p))}if(!f)throw err('ENOENT','Die Datei wurde im Ordner „SchaLoft“ in Google Drive nicht gefunden.');u=f.webViewLink}
   if(w){try{w.opener=null}catch(e){}w.location.href=u}else location.href=u}catch(e){if(w)w.close();const m=document.getElementById('web-toast');if(window.webToast)window.webToast(e.message==='ENOENT'||e.code==='ENOENT'?e.message:'Das ließ sich gerade nicht öffnen. Bist du online?');throw e}}
-const FDx={fs,shell:{showItemInFolder:openDrive,openPath:openDrive,trashItem:p=>fs.rm(p)},permissions:{state:async()=>'granted',request:async()=>({'full-access':'granted'}),manage:async()=>{}}};
+/* Was liegt unter dem Pfad? Kennt das Verzeichnis ihn noch nicht, wird es einmal neu geladen. */
+W.art=async p=>{let s=segs(p),f,o;if(!s.length)return {dir:true,pfad:'~/'+ROOT};f=await look(p);s=segs(p);o=outOf(s);if(!f&&!o){await index(0);s=segs(p);f=find(s);o=outOf(s)}const q=s.join('/');if(!f&&!o&&!OUT.some(x=>x.path.startsWith(q+'/')))return null;return {dir:o?!!o.dir:f?f.mimeType===DIR:true,pfad:'~/'+ROOT+'/'+q}};
+W.drive=openDrive;const zeige=p=>window.skAnsicht?window.skAnsicht(p):openDrive(p);
+const FDx={fs,shell:{showItemInFolder:zeige,openPath:zeige,trashItem:p=>fs.rm(p)},permissions:{state:async()=>'granted',request:async()=>({'full-access':'granted'}),manage:async()=>{}}};
 
 /* ---- Datenstand: eine Datei „SchaLoft_Daten.json“, lesbar wie jede Sicherung ---- */
 const DN='SchaLoft_Daten.json',PR='web_pr';let dId=null;

@@ -9,6 +9,7 @@ const st=document.createElement('style');st.textContent=`#nav a.ni[data-go=mon]{
 .mor{display:flex;align-items:center;gap:14px;padding:12px 0;border-top:1px solid var(--bd)}.mor:first-of-type{border-top:0}.mor>div:first-child{flex:1;min-width:0}.mor b,.mor small{display:block;overflow-wrap:anywhere}.mor small{color:var(--mu);font-size:13px}
 .mor .mob{display:flex;align-items:center;gap:10px;flex:none}.mor .mob>input{width:104px;min-width:0}.mor label.moc{display:flex;align-items:center;gap:8px;margin:0;font-size:14px;color:var(--tx);min-height:44px;cursor:pointer}.mor label.moc input{width:22px;height:22px;min-width:0;min-height:0;margin:0}
 @media (max-width:600px){.mor{flex-wrap:wrap;gap:6px 14px}.mor>div:first-child{flex-basis:100%}.mor .mob{width:100%;justify-content:space-between}}
+#pk.weg:not(:focus-visible){transform:translateY(160px);visibility:hidden}@media (prefers-reduced-motion:no-preference){#pk{transition:transform .25s,visibility .25s}}
 #pk{position:fixed;right:18px;bottom:18px;z-index:45;width:56px;height:56px;border-radius:50%;padding:0;font-size:30px;line-height:1;box-shadow:0 8px 24px rgba(10,20,50,.3)}
 #pk-m{position:fixed;right:18px;bottom:84px;z-index:46;background:var(--card);color:var(--tx);border:1px solid var(--bd);border-radius:16px;box-shadow:0 14px 40px rgba(10,20,50,.28);padding:8px;display:grid;min-width:220px}#pk-m[hidden]{display:none}#pk-m button{justify-content:flex-start;text-align:left;border:0;background:none;box-shadow:none;min-height:46px;font-size:15px;color:var(--tx)}#pk-m button:hover,#pk-m button:focus-visible{background:var(--hd)}
 main{padding-bottom:96px!important}@media (max-width:899px){#pk{bottom:calc(76px + env(safe-area-inset-bottom,0px));right:14px}#pk-m{bottom:calc(140px + env(safe-area-inset-bottom,0px));right:14px}main{padding-bottom:160px!important}}
@@ -28,8 +29,10 @@ const un=(u,i)=>u.n||'Wohnung '+(i+1);
 
 /* ===== B1 Monatsansicht ===== */
 const MO={d:null},mD=()=>MO.d||(MO.d=new Date(new Date().getFullYear(),new Date().getMonth(),1));
-function moL(){const d=mD(),y=String(d.getFullYear()),m=d.getMonth(),L=[];APP.order.forEach(id=>mit(id,o=>o.units.forEach((u,i)=>{const x=siCalc(y,i)[m],t=mietTeil(u,y,m);
+function moL(d=mD()){const y=String(d.getFullYear()),m=d.getMonth(),L=[];APP.order.forEach(id=>mit(id,o=>o.units.forEach((u,i)=>{const x=siCalc(y,i)[m],t=mietTeil(u,y,m);
  L.push({id,i,o,n:un(u,i),wer:t.j>0?tenAll(u):t.h.map(z=>z.h.tenant||z.h.name||'').filter(Boolean).join(', '),so:frei(u)&&!x.hasI?0:x.so,ist:x.ist,hasI:x.hasI,vor:vorUeb(y,m)})})));return L}
+/* Für das Haus auf der Startseite: Stand der Mieten im laufenden Monat */
+window.skMiete=()=>moL(new Date()).filter(x=>x.id===APP.cur).map(x=>({n:x.n,z:!(x.so>0)?'leer':voll(x)?'an':'aus'}));
 const offen=x=>Math.max(0,Math.round((x.so-x.ist)*100)/100),voll=x=>x.hasI&&x.so>0&&offen(x)===0;
 function moDraw(){const e=$('mo-b');if(!e)return;const d=mD(),L=moL(),Z=L.filter(x=>x.so>0),bz=Z.filter(voll).length,of=Z.reduce((a,x)=>a+offen(x),0),mehr=APP.order.length>1,td=dayStart(),spaet=new Date(d.getFullYear(),d.getMonth(),4)<=td;let ob='';
  $('mo-t').textContent=MON[d.getMonth()]+' '+d.getFullYear();
@@ -128,5 +131,8 @@ document.addEventListener('click',e=>{const t=e.target,d=t&&t.dataset;if(!d)retu
  else if(a==='drive'||a==='pw'){ePut({f:1});go('backup');const g=a==='pw'?document.querySelector('#pg-backup [data-g=sperre]'):$('adv-cloud');setTimeout(()=>{g.open=true;g.scrollIntoView({block:'start'})},60)}});
 {const r=RENDER.start;RENDER.start=function(){r();const k=document.querySelectorAll('#s-kpi>div')[1];if(k){k.dataset.go='mon';k.style.cursor='pointer'}eDraw()}}
 {const s=show;show=function(pg){s(pg);document.body.classList.toggle('ohnepk',PG==='ueb');document.body.classList.toggle('einr',PG==='start'&&$('pg-start').classList.contains('einr'))}}
-if(PG==='start')eDraw();if(location.hash==='#mon')show('mon');
+if(PG==='start'){heroBuild();eDraw()}
+/* Plus-Knopf beim Herunterscrollen ausblenden, damit er nichts verdeckt */
+let sy=0;addEventListener('scroll',()=>{const y=scrollY;if(Math.abs(y-sy)<12)return;pk.classList.toggle('weg',y>sy&&y>80&&pm.hidden);sy=y},{passive:true});
+if(location.hash==='#mon')show('mon');
 })();

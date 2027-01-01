@@ -27,7 +27,7 @@ W.gmailAn=()=>{wr('web_gm',1);return W.login()};
 W.gmailAus=async()=>{wr('web_gm',null);await weg();return W.login()};
 W.setCfg=(cid,sec)=>{cid=String(cid||'').trim();sec=String(sec||'').trim();if(!/^[\w-]+\.apps\.googleusercontent\.com$/.test(cid))throw err('cfg','Die Client-ID endet auf „.apps.googleusercontent.com“. Kopiere sie bitte vollständig.');if(sec.length<10)throw err('cfg','Das Clientschlüssel-Feld ist leer oder unvollständig.');wr(CFG,{cid,sec})};
 W.pairLink=()=>{const c=rd(CFG);return c?redir()+'#koppeln='+btoa(JSON.stringify([c.cid,c.sec])).replace(/=+$/,''):''};
-W.pairRead=t=>{const m=String(t||'').match(/koppeln=([A-Za-z0-9+/]+)/);if(!m)throw err('cfg','Das ist kein Kopplungslink aus SchaLoft.');let a;try{a=JSON.parse(atob(m[1]))}catch(e){throw err('cfg','Der Kopplungslink ist unvollständig.')}W.setCfg(a[0],a[1])};
+W.pairRead=t=>{const m=String(t||'').match(/koppeln=([A-Za-z0-9+/]+)/);if(!m)throw err('cfg','Das ist kein Kopplungslink aus SchaLoft.');let a;try{a=JSON.parse(atob(m[1]))}catch(e){throw err('cfg','Der Kopplungslink ist unvollständig.')}const alt=rd(CFG);if(alt&&rd(TOK)&&alt.cid!==String(a[0]||'').trim())throw err('cfg','Dieses Gerät ist schon mit anderen Google-Zugangsdaten verbunden. Der Kopplungslink wurde deshalb nicht übernommen. Wenn du wirklich wechseln willst, trenne zuerst dieses Gerät in den Einstellungen.');W.setCfg(a[0],a[1])};
 W.login=async()=>{const c=rd(CFG);if(!c)throw err('cfg','Bitte zuerst die Zugangsdaten eintragen.');await vq;
  const v=b64u(crypto.getRandomValues(new Uint8Array(48))),st=b64u(crypto.getRandomValues(new Uint8Array(16))),ch=b64u(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(v)));
  wr(PK,{v,st,t:Date.now()});

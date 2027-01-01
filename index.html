@@ -40,7 +40,7 @@
 <a class="tile" href="#vi" data-go="vi"><b>Verbrauchsinformation</b><span>Monatliche Information zu Heizung und Wasser</span></a>
 <a class="tile" href="#backup" data-go="backup"><b>Einstellungen</b><span>Google Drive, Geräte, Sicherung und Sperre</span></a>
 </div>
-<p class="note" id="s-ver" style="margin:14px 0 0">SchaLoft V8.5<span id="web-ver"></span></p>
+<p class="note" id="s-ver" style="margin:14px 0 0">SchaLoft V8.6<span id="web-ver"></span></p>
 <section id="s-objs" style="display:none!important"><h2>Objekte</h2><div id="s-objlist"></div></section>
 </div>
 
@@ -481,25 +481,23 @@
 <div><label>Datum der Übergabe</label><input type="date" id="ubd"></div>
 <div><label>Mieter (Auszug)</label><input id="ubv"></div>
 <div><label>Mieter (Einzug)</label><input id="ubn"></div>
-<div><label>Heizung (Stand<span data-unb="g">, kWh</span>)</label><input id="ubg" class="n"></div>
-<div><label>Kaltwasser (Stand<span data-unb="k">, m³</span>)</label><input id="ubk" class="n"></div>
-<div><label>Warmwasser (Stand<span data-unb="w">, m³</span>)</label><input id="ubw" class="n"></div>
+<div><label>Heizung (Stand<span data-unb="g">, kWh</span>)</label><input id="ubg" class="n"><div class="uefk" data-uefk="z|g"></div></div>
+<div><label>Kaltwasser (Stand<span data-unb="k">, m³</span>)</label><input id="ubk" class="n"><div class="uefk" data-uefk="z|k"></div></div>
+<div><label>Warmwasser (Stand<span data-unb="w">, m³</span>)</label><input id="ubw" class="n"><div class="uefk" data-uefk="z|w"></div></div>
 <div style="display:none"><label>Link: Fotos der Übergabe</label><input id="ubl1" class="lki" placeholder="https://"><a class="lkb" target="_blank" rel="noopener noreferrer">Öffnen</a></div>
 <div style="display:none"><label>Link: Scan des unterschriebenen Protokolls</label><input id="ubl2" class="lki" placeholder="https://"><a class="lkb" target="_blank" rel="noopener noreferrer">Öffnen</a></div>
-</div>
+</div><div id="ubz-list2"></div>
 <div id="ue-form" class="akk" style="margin-top:16px"></div>
 <div style="margin-top:10px"><label>Weitere Bemerkungen</label><textarea id="ubx" rows="2"></textarea></div>
-<div class="card" style="margin-top:10px"><h3 style="margin:0 0 6px;font-size:15px">Fotos bei der Übergabe</h3>
-<p class="note" style="margin-top:0">Mach die Fotos direkt mit der Kamera. Stell vorher ein, ob es ein Zählerfoto ist. <span class="kiui">Dann liest die KI den Stand ab und du prüfst ihn vor dem Übernehmen.</span><span class="kiaus">Dann trägst du den Stand darunter ein.</span> Alle Fotos kommen als Fotoanhang ins Protokoll. Die App legt sie zusätzlich im Ordner der Wohnung ab (Protokolle, Übergabe mit Datum).</p>
-<div style="max-width:340px"><label>Die nächsten Fotos sind</label><select id="ubh-mode"><option value="z">Zählerfoto mit Zählerstand</option><option value="a">Allgemeines Foto (Räume, Mängel, Schlüssel)</option></select></div>
-<p style="margin:6px 0;display:flex;gap:8px;flex-wrap:wrap;align-items:center"><button class="p" id="ubh-cam">Kamera starten</button><button class="p" id="ubh-snap" style="display:none">Foto aufnehmen</button><button id="ubh-off" style="display:none">Kamera aus</button><label class="fbtn">Fotos wählen<input id="ubh-file" type="file" accept="image/*" multiple style="display:none"></label></p>
+<div class="card" style="margin-top:10px"><h3 style="margin:0 0 6px;font-size:15px">Weitere Fotos</h3>
+<p class="note" style="margin-top:0">Fotos von Zählern, Schlüsseln, Räumen und Mängeln machst du oben direkt beim jeweiligen Punkt. Hier ist Platz für alles andere. Du kannst jedes Foto nachträglich einem Punkt zuordnen.</p>
+<p style="margin:6px 0;display:flex;gap:8px;flex-wrap:wrap;align-items:center"><button class="p" id="ubh-cam">Kamera starten</button><button class="p" id="ubh-snap" style="display:none">Foto aufnehmen</button><button id="ubh-off" style="display:none">Kamera aus</button><label class="fbtn">Fotos wählen<input id="ubh-file" type="file" accept="image/*" multiple></label></p>
 <video id="ubh-v" playsinline muted style="display:none;max-width:100%;max-height:300px;border-radius:8px"></video>
-<div id="ubh-prev" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px"></div><div id="ubz-list2"></div>
-<p style="margin:8px 0 0"><button id="ubh-save">Fotos jetzt im Ordner ablegen</button> <button id="ubh-clear">Alle Fotos verwerfen</button></p>
-<label style="display:flex;gap:8px;align-items:center;color:var(--tx);margin-top:8px"><input type="checkbox" id="ubh-auto" checked style="width:auto;min-width:0">Beim Speichern des fertigen PDFs die Fotos auch im Ordner ablegen</label>
-<div id="ubh-msg" class="hint w" style="display:none;margin-top:8px"></div></div>
-<div style="margin-top:10px"><label>Weitere Fotos aus Dateien (nur für den Fotoanhang)</label><input type="file" id="ubfoto" accept="image/*" multiple></div>
-<p class="note" id="ubfn"></p>
+<div id="ubh-prev" style="display:flex;gap:12px;flex-wrap:wrap;margin-top:6px"></div></div>
+<div id="ubh-alle" hidden><p class="note" id="ubfn"></p>
+<div class="nwb"><button id="ubh-save">Fotos jetzt im Ordner ablegen</button><button id="ubh-clear">Alle Fotos verwerfen</button></div>
+<label style="display:flex;gap:8px;align-items:center;color:var(--tx);margin-top:8px"><input type="checkbox" id="ubh-auto" checked style="width:auto;min-width:0">Beim Speichern des fertigen PDFs die Fotos auch im Ordner ablegen</label></div>
+<div id="ubh-msg" class="hint w" role="status" style="display:none;margin-top:8px"></div>
 <h3 class="ue-t">2. Lesen und unterschreiben</h3>
 <div class="hint o" id="ue-hint"></div><p class="note" id="ue-sm" role="status"></p>
 <div class="nwb"><button class="p" id="ue-auf">Protokoll lesen und unterschreiben</button><button id="ue-leer">Neues Protokoll beginnen</button></div>

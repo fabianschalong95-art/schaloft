@@ -1,5 +1,5 @@
 # SchaLoft
 
-Hausverwaltungs-App (V9.1). Nur Programmcode, keine Daten. Daten liegen im Google Drive des Nutzers.
+Hausverwaltungs-App (V9.2). Nur Programmcode, keine Daten. Daten liegen im Google Drive des Nutzers.
 
 Die Dateien hier sind gebaut, bitte nicht direkt ändern. `app.js` enthält der Reihe nach die Quelldateien `js/01` bis `js/14`, die übrigen Dateien sind unverändert.

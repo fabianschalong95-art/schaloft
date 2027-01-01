@@ -15,11 +15,16 @@ function text(p){const u=un((p.body||{}).data);try{return TD(u,'utf-8')}catch(e)
 function rein(h){const d=new DOMParser().parseFromString(h,'text/html');d.querySelectorAll('script,style,head,title').forEach(e=>e.remove());d.querySelectorAll('br').forEach(e=>e.replaceWith('\n'));d.querySelectorAll('p,div,tr,li,h1,h2,h3,h4,blockquote,table').forEach(e=>e.append('\n'));return d.body.textContent.replace(/\u00a0/g,' ').replace(/[ \t]+/g,' ').replace(/ ?\n ?/g,'\n').replace(/\n{3,}/g,'\n\n').trim()}
 function teile(p){const R={plain:'',html:'',an:[]};(function geh(x){if(!x)return;if(x.filename)R.an.push({name:x.filename,mime:String(x.mimeType||''),id:(x.body||{}).attachmentId,data:(x.body||{}).data,size:(x.body||{}).size||0});else if(x.mimeType==='text/plain'&&x.body&&x.body.data)R.plain+=(R.plain?'\n':'')+text(x);else if(x.mimeType==='text/html'&&x.body&&x.body.data)R.html+=text(x);(x.parts||[]).forEach(geh)})(p);return R}
 let ich=null,AN={L:[]};
+/* Der Absender einer Mail lässt sich fälschen. Google prüft ihn beim Empfang und schreibt das Ergebnis oben in die Mail. false = nicht bestätigt */
+function echt(m){const a=kopf(m,'authentication-results');if(!a||!/^\s*mx\.google\.com\b/i.test(a))return true;const dm=/\bdmarc=(\w+)/i.exec(a);if(dm&&/^(pass|fail)$/i.test(dm[1]))return dm[1].toLowerCase()==='pass';
+ const d=(von(m).sender.split('@')[1]||'').toLowerCase(),passt=x=>{x=String(x||'').toLowerCase().replace(/^.*@/,'').replace(/[>"]/g,'');return !!x&&!!d&&(x===d||d.endsWith('.'+x)&&x.includes('.')||x.endsWith('.'+d))};
+ return a.split(';').some(t=>{const k=/\bdkim=pass\b/i.test(t)&&/header\.[id]=([^\s;]+)/i.exec(t),s=/\bspf=pass\b/i.test(t)&&/smtp\.mailfrom=([^\s;]+)/i.exec(t);return !!(k&&passt(k[1])||s&&passt(s[1]))})}
+W.mailEcht=msg=>AN.msg!==msg||AN.echt!==false;
 const T={
  search_threads:async a=>{const l=await W.g.jget(B+'/threads?'+new URLSearchParams({q:a.query,maxResults:a.pageSize||50}));if(ich===null)try{ich=(await W.g.jget(B+'/profile')).emailAddress||''}catch(e){ich=''}
   const L=l.threads||[],out=[];let i=0;await Promise.all([1,2,3,4,5].map(async()=>{while(i<L.length){const k=i++,t=await W.g.jget(B+'/threads/'+L[k].id+'?format=metadata&metadataHeaders=Subject&metadataHeaders=From');out[k]={id:t.id,viewUrl:'https://mail.google.com/mail/u/'+(ich?'?authuser='+encodeURIComponent(ich):'0/')+'#all/'+t.id,messages:(t.messages||[]).filter(m=>!(m.labelIds||[]).some(x=>x==='DRAFT'||x==='TRASH')).map(form)}}}));
   return {threads:out,nextPageToken:l.nextPageToken}},
- get_message:async a=>{const m=await W.g.jget(B+'/messages/'+a.messageId+'?format=full'),t=teile(m.payload);AN={msg:a.messageId,L:t.an};const as=kopf(m,'auto-submitted');return Object.assign(form(m),{auto:!!as&&!/^no\b/i.test(as)||!!kopf(m,'x-autoreply'),plaintextBody:t.plain.trim()?t.plain:rein(t.html),attachments:t.an.map(x=>x.name)})},
+ get_message:async a=>{const m=await W.g.jget(B+'/messages/'+a.messageId+'?format=full'),t=teile(m.payload);AN={msg:a.messageId,L:t.an,echt:echt(m)};const as=kopf(m,'auto-submitted');return Object.assign(form(m),{echt:echt(m),auto:!!as&&!/^no\b/i.test(as)||!!kopf(m,'x-autoreply'),plaintextBody:t.plain.trim()?t.plain:rein(t.html),attachments:t.an.map(x=>x.name)})},
  send_message:async a=>{try{await W.g.token()}catch(e){throw err(e.code==='auth'?'needs_reauth':'vorher_offline')}
   const an=[];for(const x of a.anh||[])an.push({name:x.name,u:new Uint8Array(await x.blob.arrayBuffer())});if(an.reduce((s,x)=>s+x.u.length,0)>3e6)throw err('zu_gross');
   await W.g.api(B+'/messages/send',{method:'POST',einmal:true,headers:{'Content-Type':'application/json'},body:JSON.stringify({raw:mime(a,an)})});return {}}};
@@ -39,10 +44,10 @@ async function laden(msg){const L=AN.msg===msg?AN.L.filter(x=>istPdf(x)||istBild
  for(const x of L)try{const d=x.data||(await W.g.jget(B+'/messages/'+msg+'/attachments/'+x.id,{ms:120000})).data,b=new Blob([un(d)],{type:istPdf(x)?'application/pdf':/^image\//.test(x.mime)?x.mime:'image/jpeg'});
   let k=null;if(!istPdf(x))k=(await tkFread([new File([b],x.name,{type:b.type})])).L[0]||null;out.push(Object.assign({mail:1},k||{b,url:'',nm:x.name}))}catch(e){bad++}
  return {L:out,bad}}
-W.mailAnh=laden;
+W.mailAnh=laden;W.WARN='Achtung: Google konnte den Absender dieser Mail nicht bestätigen. Er könnte gefälscht sein. Frag im Zweifel telefonisch nach, bevor du antwortest oder etwas bezahlst.';
 const schlecht=n=>n?' '+(n===1?'Ein Anhang konnte':n+' Anhänge konnten')+' nicht geladen werden, sieh in Gmail nach.':'';
 const _drop=gmDrop;gmDrop=()=>{TKF.neu=TKF.neu.filter(x=>!x.mail);_drop();tkFneu()};
-const _take=gmTake;gmTake=async id=>{await _take(id);const o=APP.cur,da=()=>GMX.src&&GMX.src.msg===id&&APP.cur===o;if(!da()||AN.msg!==id||!AN.L.length)return;const b=$('tk-add');b.disabled=true;tkMsg('Anhänge der Mail werden geladen …');
+const _take=gmTake;gmTake=async id=>{await _take(id);const o=APP.cur,da=()=>GMX.src&&GMX.src.msg===id&&APP.cur===o;if(da()&&!W.mailEcht(id))webToast(W.WARN);if(!da()||AN.msg!==id||!AN.L.length)return;const b=$('tk-add');b.disabled=true;tkMsg('Anhänge der Mail werden geladen …');
  try{const r=await laden(id);if(!da()){tkMsg('');return}TKF.neu=TKF.neu.concat(r.L);tkFneu();tkMsg((r.L.length?tkAnz(r.L)+' aus der Mail übernommen. Mit ✕ entfernst du, was du nicht brauchst.':'')+schlecht(r.bad))}finally{b.disabled=false}};
 const _note=gmNote;gmNote=async id=>{const m=(GMX.list||[]).find(x=>x.id===id),k=m&&gmTicket(m.thread);await _note(id);if(!k||!gmS().seen.includes(id)||AN.msg!==id||!AN.L.length)return;const ms=$('gm-msg').textContent;
  if(k.id!==APP.cur){gmMsg(ms+' Die Anhänge findest du in Gmail, das Ticket gehört zu einem anderen Objekt.');return}

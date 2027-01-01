@@ -15,20 +15,21 @@ let lastIn=0;['input','change'].forEach(n=>document.addEventListener(n,()=>{last
 const busyUi=()=>{if(Date.now()-lastIn<8000)return true;const a=document.activeElement;return (window.__stDirty&&window.__stDirty())||(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)&&a.type!=='file'&&a.type!=='button')};
 /* Einer nach dem anderen: Hochladen, Laden und Prüfen laufen nie gleichzeitig */
 async function run(f){if(ENC.zu())return;if(!W.on||working){queued=queued||working;return}working=true;draw();try{await f()}catch(e){console.warn(e);fail(e)}finally{working=false;draw();cRender();if(queued){queued=false;if(cState!=='decide')setTimeout(()=>run(sync),300)}}}
-async function up(){const ts=APP.updated||Date.now(),tx=await ENC.pack(JSON.stringify(APP),ts);await W.data.save(tx,ts);good(ts);if((APP.updated||0)>ts)queued=true}
+/* vor: Stand in Drive, auf dem unser Hochladen aufbaut. Hat ein anderes Gerät dazwischen gespeichert, liegt dessen Stand wieder in Drive und die App fragt nach. */
+async function up(vor){const ts=APP.updated||Date.now(),tx=await ENC.pack(JSON.stringify(APP),ts);if(await W.data.save(tx,ts,vor)==='doppelt'){rem=await W.data.meta();cState='decide';return}good(ts);if((APP.updated||0)>ts)queued=true}
 async function down(m,ask){const lu=APP.updated||0,roh=await W.data.load();if(!ask&&(APP.updated||0)!==lu){cState='decide';rem=m;return}
- if(ENC.fremd(roh)){if(ask)ENC.merk();ENC.nimm(roh,m.updated);return}
- const j=await ENC.auf(roh);if(ask)await W.fs.writeFile(bkName('Geraet'),new TextEncoder().encode(await ENC.pack(JSON.stringify(APP),APP.updated)));ENC.kopf(roh,j);
+ if(ENC.fremd(roh)){if(ask)ENC.merk();await ENC.nimm(roh,m.updated);return}
+ const j=await ENC.auf(roh);if(ask)await W.fs.writeFile(bkName('Geraet'),new TextEncoder().encode(await ENC.pack(JSON.stringify(APP),APP.updated)));await ENC.kopf(roh,j);
  const ts=Number(j.updated)||m.updated,A=applyImport(j),loc=APP.cur;if(!ask&&A.objs[loc])A.cur=loc;window.__webPull=!ask;window.__webDown=true;try{setApp(A)}finally{window.__webPull=window.__webDown=false}clearTimeout(cTimer);queued=false;APP.updated=ts;save(true);good(ts);try{stRebase()}catch(e){}show(PG)}
 /* Kern: Wer hat seit dem letzten Abgleich geändert? */
-async function sync(){const m=await W.data.meta(),lu=APP.updated||0;
+async function sync(){let m=await W.data.meta();const lu=APP.updated||0,pr=await W.data.pruefe(m);if(pr==='gut')good(m.updated);else if(pr==='doppelt')m=await W.data.meta();
  if(!m){if(lu)await up();else{cState='ok';W.last=Date.now()}return}
  if(m.updated===lu){good(lu);return}
- if(m.updated===CL.sync){if(lu>CL.sync)await up();else good(CL.sync);return}
+ if(m.updated===CL.sync){if(lu>CL.sync)await up(m);else good(CL.sync);return}
  if(lu<=(CL.sync||0)){if(frisch||!busyUi())await down(m,false);else{cState='ok';clearTimeout(cTimer);cTimer=setTimeout(()=>run(sync),9000)}return}
  rem=m;cState='decide'}
 const bkName=x=>'~/SchaLoft/Backup/Konflikt_'+x+'_'+gdStamp()+'.json';
-cUp=force=>run(async()=>{if(force){const m=await W.data.meta();if(m&&m.updated!==APP.updated)await W.fs.writeFile(bkName('Drive'),new TextEncoder().encode(JSON.stringify(await W.data.load())));await up()}else await sync()});
+cUp=force=>run(async()=>{if(force){const m=await W.data.meta();if(m&&m.updated!==APP.updated)await W.fs.writeFile(bkName('Drive'),new TextEncoder().encode(JSON.stringify(await W.data.load())));await up(m)}else await sync()});
 cDown=()=>run(async()=>{const m=await W.data.meta();if(!m){cState='err';cMsg='In Google Drive liegen noch keine Daten.';return}await down(m,true)});
 cCheck=()=>run(sync);
 window.__cloudHook=()=>{if(!W.on||cState==='decide')return;if(working)queued=true;clearTimeout(cTimer);cTimer=setTimeout(()=>run(sync),window.CLOUD_DEBOUNCE||3000)};

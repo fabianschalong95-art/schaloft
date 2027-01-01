@@ -30,13 +30,13 @@ window.__enc={an,zu,pack,
  fremd:c=>c&&c.hvEnc===2&&!(DK&&c.head.kid===KID),
  auf:async c=>c&&c.hvEnc===2?open(c,DK):c,
  /* Kopf aus Drive übernehmen: neues Passwort oder ausgeschaltete Verschlüsselung von einem anderen Gerät */
- kopf:(c,j)=>{const L=lkGet();if(!an())return;if(c.hvEnc===2){if((c.head.t||0)>(L.t||0))lkPut(Object.assign({},c.head,{min:L.min}))}else if(j.login&&(j.login.t||0)>(L.t||0)){aus()}},
+ kopf:async(c,j)=>{const L=lkGet();if(!an())return;if(c.hvEnc===2){if((c.head.t||0)>(L.t||0))lkPut(Object.assign({},c.head,{min:L.min}))}else if(j.login&&(j.login.t||0)>(L.t||0)){await WEB.tresorAus();aus()}},
  /* Stand von einem Gerät mit Verschlüsselung: ablegen und nach dem Passwort fragen */
- nimm:(c,upd)=>{const L=lkGet();if(CL){CL.sync=upd;cSaveCfg()}localStorage.setItem(APPKEY,JSON.stringify(c));lkPut(Object.assign({},c.head,{min:L&&L.min!=null?L.min:10}));window.__encGuard=true;location.reload()},
+ nimm:async(c,upd)=>{const L=lkGet();await WEB.tresorAus();if(CL){CL.sync=upd;cSaveCfg()}localStorage.setItem(APPKEY,JSON.stringify(c));lkPut(Object.assign({},c.head,{min:L&&L.min!=null?L.min:10}));window.__encGuard=true;location.reload()},
  merk:()=>{try{localStorage.setItem(UNK,JSON.stringify({reason:'Übernahme aus Google Drive',ts:new Date().toISOString(),json:JSON.stringify(APP)}))}catch(e){}}};
 function aus(){lkPut(null);DK=null;KID='';window.__encGuard=false;document.documentElement.classList.remove('enc');try{if(UM)localStorage.setItem(UNK,JSON.stringify(UM));else localStorage.removeItem(UNK)}catch(e){}UM=null}
 /* Nach richtigem Passwort: entschlüsseln und App füllen */
-async function laden(raw,L){const erst=!DK;DK=raw;KID=L.kid;if(!erst)return;let A=null;const r=localStorage.getItem(APPKEY);try{const c=JSON.parse(r||'null');if(c&&c.hvEnc===2)A=await open(c,DK);else if(c&&c.objs)A=c}catch(e){try{localStorage.setItem('app1_defekt',r)}catch(x){}}
+async function laden(raw,L){const erst=!DK;DK=raw;KID=L.kid;if(!erst)return;try{await WEB.tresorAuf(raw)}catch(e){console.warn(e)}let A=null;const r=localStorage.getItem(APPKEY);try{const c=JSON.parse(r||'null');if(c&&c.hvEnc===2)A=await open(c,DK);else if(c&&c.objs)A=c}catch(e){try{localStorage.setItem('app1_defekt',r)}catch(x){}}
  try{const u=JSON.parse(localStorage.getItem(UNK)||'null');if(u&&u.hvEnc===2)UM=await open(u,DK);else if(u&&u.json){UM=u;await undoPut()}}catch(e){}
  window.__encGuard=false;document.documentElement.classList.add('enc');
  if(A){const up=A.updated;window.__webPull=true;try{setApp(A)}finally{window.__webPull=false}clearTimeout(cTimer);APP.updated=up;save(true);try{stRebase()}catch(e){}}else{CL.sync=0;cSaveCfg();if(r)setTimeout(()=>webToast('Der Stand auf diesem Gerät war nicht lesbar. Er wird aus Google Drive geholt.'),500)}
@@ -53,10 +53,10 @@ const setupE=X.einmal(async()=>{const L=lkGet(),z=t=>{$('lk-msg').textContent=t}
  const raw=await unwrap($('lk-cur').value,L.wp);if(!raw)return z('Das aktuelle Passwort stimmt nicht.');lkPut(Object.assign({},L,{user:u,wp:await wrap(a,raw),t:Date.now()}));save();['lk-cur','lk-p1','lk-p2'].forEach(i=>{$(i).value=''});lkRender(true);z('Das neue Passwort gilt. Dein Wiederherstellungscode bleibt gleich.')});
 let offT=0;const _off=lkOff;lkOff=()=>an()?offE():_off();
 const offE=X.einmal(async()=>{const m=$('lk-msg');if(!await unwrap($('lk-cur').value,lkGet().wp)){m.textContent='Trag zum Ausschalten oben das aktuelle Passwort ein.';return}if(Date.now()-offT>15000){offT=Date.now();m.textContent='Damit endet auch die Verschlüsselung, die Daten sind dann wieder lesbar gespeichert. Klicke zum Bestätigen noch einmal.';return}
- offT=0;if(lauf)await lauf;aus();APP.login={off:true,t:Date.now()};save();$('lk-cur').value='';$('lk-rcbox').style.display='none';lkRender(true);m.textContent='Anmeldung und Verschlüsselung sind ausgeschaltet.'});
+ offT=0;if(lauf)await lauf;try{await WEB.tresorAus()}catch(e){m.textContent='Das hat nicht geklappt, es wurde nichts ausgeschaltet. Lade die App neu und versuche es noch einmal.';return}aus();APP.login={off:true,t:Date.now()};save();$('lk-cur').value='';$('lk-rcbox').style.display='none';lkRender(true);m.textContent='Anmeldung und Verschlüsselung sind ausgeschaltet.'});
 /* Sperren: Seite neu laden, damit Daten und Schlüssel aus dem Speicher verschwinden. Angefangene Eingaben bleiben dagegen erhalten. */
 const offen=()=>{try{return !!(window.__stDirty&&window.__stDirty())||RPH.blobs.length||UBH.blobs.length||UBZ.items.length||RC.blobs.length||BT.items.length||GR.blobs.length||Object.keys(RGU).length||RPH.edit!==null||[...document.querySelectorAll('#tk-titel,#tk-text')].some(e=>e.value.trim())}catch(e){return true}};
-const _lk=lkLock;lkLock=()=>{if(!an())return _lk();if(zu())return;_lk();if(!offen())(lauf||Promise.resolve()).then(()=>{if(lkIsLocked()&&!window.__svFail)location.reload()})};
+const _lk=lkLock;lkLock=()=>{if(!an())return _lk();if(zu())return;_lk();if(!offen())(lauf||Promise.resolve()).then(WEB.tresorFertig).then(()=>{if(lkIsLocked()&&!window.__svFail)location.reload()})};
 
 /* ---- Einschalten in zwei Schritten, erst nach bestandener Probe ---- */
 let NEU=null;const msg=t=>{const e=$('enc-msg');if(e)e.textContent=t};
@@ -71,11 +71,11 @@ function box(){const e=$('enc-box');if(!e)return;const L=lkGet();
 const start=X.einmal(async()=>{const p=$('enc-p').value;if(!await X.chk(lkGet(),p))return msg('Das Passwort stimmt nicht.');if(WEB.on&&cState!=='ok')return msg('Der Abgleich mit Google Drive ist noch nicht fertig. Warte kurz und versuche es noch einmal.');msg('Wird vorbereitet …');
  const raw=rnd(32),code=rc(),head={enc:true,user:lkGet().user,kid:b64(rnd(9)),wp:await wrap(p,raw),wr:await wrap(code,raw),t:Date.now()},j=JSON.stringify(APP),c=JSON.parse(await seal(j,APP.updated,raw,head));
  const a=await unwrap(p,c.head.wp),b=await unwrap(code,c.head.wr);if(!a||!b||JSON.stringify(await open(c,a))!==j||JSON.stringify(await open(c,b))!==j)return msg('Die Probe ist fehlgeschlagen. Es wurde nichts geändert.');
- await saveBlob('Hausverwaltung_Backup_vor_Verschluesselung_'+tdyISO()+'.json',new Blob([j],{type:'application/json'}));NEU={raw,code,head,zeig:true};$('lk-rcbox').style.display='none';box();msg('Die Probe hat geklappt. Eine lesbare Sicherung wurde in deine Downloads gespeichert.')});
+ await saveBlob('Hausverwaltung_Backup_vor_Verschluesselung_'+tdyISO()+'.json',new Blob([OHNEKEY()],{type:'application/json'}));NEU={raw,code,head,zeig:true};$('lk-rcbox').style.display='none';box();msg('Die Probe hat geklappt. Eine lesbare Sicherung wurde in deine Downloads gespeichert.')});
 const go=X.einmal(async()=>{if(!NEU)return;if(rcN($('enc-c').value)!==NEU.code)return msg('Der Code stimmt nicht. Vergleiche ihn mit deinem Zettel oder lass ihn dir noch einmal anzeigen.');if(an()){lkPut(Object.assign({},lkGet(),{wr:NEU.wr,t:Date.now()}));NEU=null;save();box();return msg('Der neue Code gilt. Den alten Zettel kannst du wegwerfen.')}const alt=lkGet(),login=APP.login,H=Object.assign({},NEU.head,{min:alt.min,t:Date.now()});msg('Daten werden verschlüsselt …');
  UM=_ui();delete APP.login;APP.updated=Date.now();const t=await seal(JSON.stringify(APP),APP.updated,NEU.raw,H);
  try{localStorage.setItem(APPKEY,t)}catch(e){APP.login=login;UM=null;return msg('Der Speicher auf diesem Gerät reicht nicht. Es wurde nichts geändert.')}
- lkPut(H);DK=NEU.raw;KID=H.kid;NEU=null;document.documentElement.classList.add('enc');localStorage.removeItem('app1_defekt');if(UM)await undoPut();else localStorage.removeItem(UNK);save();box();lkRender(true);$('lk-rcbox').style.display='none';
+ lkPut(H);DK=NEU.raw;KID=H.kid;NEU=null;document.documentElement.classList.add('enc');localStorage.removeItem('app1_defekt');try{await WEB.tresorAuf(DK)}catch(e){console.warn(e)}if(UM)await undoPut();else localStorage.removeItem(UNK);save();box();lkRender(true);$('lk-rcbox').style.display='none';
  if(!WEB.on)return msg('Fertig. Die Daten auf diesem Gerät sind verschlüsselt.');msg('Auf diesem Gerät fertig. Google Drive wird umgestellt, bitte lass die App offen …');
  for(let i=0;i<60&&(CL.sync||0)<APP.updated;i++)await new Promise(r=>setTimeout(r,500));if((CL.sync||0)<APP.updated){localStorage.setItem('enc_rest','1');return msg('Google Drive ist gerade nicht erreichbar. Die App holt das beim nächsten Öffnen nach.')}
  localStorage.setItem('enc_rest','1');await rest()});

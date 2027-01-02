@@ -38,7 +38,7 @@ const s_=x=>String(x||'').toLowerCase().replace(/[^a-z0-9äöüß]+/g,'');
 const tage=(d,n)=>{const x=pDate(d);x.setDate(x.getDate()+n);return [x.getFullYear(),String(x.getMonth()+1).padStart(2,'0'),String(x.getDate()).padStart(2,'0')].join('-')};
 const mitObj=(id,f)=>{const c=APP.cur;APP.cur=id;try{return f(APP.objs[id])}finally{APP.cur=c}};
 /* Dateien, die auch zu Rechnungen, Reparaturen, Verträgen oder Vorräten gehören, werden nie gelöscht */
-function fest(o){const F=new Set(),a=p=>p&&F.add(p);(o.repairs||[]).forEach(r=>[].concat(r.fotos||[],r.rech||[]).forEach(f=>f&&a(f.pfad)));(o.vtr||[]).forEach(v=>(v.pf||[]).forEach(f=>a(f.pfad)));((o.ea||{}).pf||[]).forEach(f=>a(f.pfad));(o.fotos||[]).forEach(f=>{if(f.art==='Rechnung')a(f.pfad)});
+function fest(o){const F=new Set(),a=p=>p&&F.add(p);(o.repairs||[]).forEach(r=>[].concat(r.fotos||[],r.rech||[]).forEach(f=>f&&a(f.pfad)));(o.vtr||[]).forEach(v=>(v.pf||[]).forEach(f=>a(f.pfad)));((o.ea||{}).pf||[]).forEach(f=>a(f.pfad));[].concat(o.schad||[],...(o.schad||[]).map(x=>x.re||[]),...(o.ang||[]).map(x=>x.L||[])).forEach(x=>(x.pf||[]).forEach(f=>a(f.pfad)));(o.fotos||[]).forEach(f=>{if(f.art==='Rechnung')a(f.pfad)});
  [o.nk].concat((o.jarch||[]).map(x=>x.nk)).filter(Boolean).forEach(n=>(n.costs||[]).forEach(c=>{a(c.datei);(c.belege||[]).forEach(b=>a(b.pfad))}));(o.vr||[]).forEach(v=>{(v.kauf||[]).forEach(k=>(k.pf||[]).forEach(p=>a(p.pfad)));Object.values(v.end||{}).forEach(x=>((x||{}).pf||[]).forEach(p=>a(p.pfad)))});return F}
 /* Alles, was die App diesem früheren Mieter zuordnet: {k:Schlüssel,s:Stufe,t:Text,u:unsicher} */
 function teile(id,i,h){return mitObj(id,o=>{const u=o.units[i],F=fest(o),L=[],nm=s_(acNm(h)),TF=new Set();

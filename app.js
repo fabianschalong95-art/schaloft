@@ -663,7 +663,7 @@ function removeUnit(i){const o=cur();if(o.units.length<2)return;['s','w','n','r'
  if(S.prev&&S.prev.tot){S.prev.tot.splice(i,1);S.prev.total=S.prev.tot.reduce((a,b)=>a+b,0)}
  o.events.forEach(e=>{if(e.unit!==''&&e.unit!=null){const k=Number(e.unit);e.unit=k===i?'':String(k>i?k-1:k)}});
  o.repairs.concat(o.tickets||[]).forEach(r=>{if(r.unit!==''&&r.unit!=null&&r.unit!=='haus'){const k=Number(r.unit);r.unit=k===i?'':String(k>i?k-1:k)}});
- (o.san||[]).forEach(x=>{if(x.w!=='haus'&&x.w!==''&&x.w!=null){const k=Number(x.w);x.w=k===i?'haus':String(k>i?k-1:k)}});
+ [].concat(o.san||[],o.schad||[],o.ang||[]).forEach(x=>{if(x.w!=='haus'&&x.w!==''&&x.w!=null){const k=Number(x.w);x.w=k===i?'haus':String(k>i?k-1:k)}});
  [o.pay,o.vi].forEach(m=>Object.keys(m).forEach(y=>{if(Array.isArray(m[y]))m[y].splice(i,1)}));
  if(Number(APP.lt.unit)>=o.units.length)APP.lt.unit='0';
  syncAll();save();buildStammUnits();stSum()}
@@ -2377,7 +2377,7 @@ function wartNext(w){const fx=pDate(w.nxt);if(fx)return fx;const d=pDate(w.last)
 function wartDone(w){const f=pDate(w.nxt),heute=w.last===tdyISO();w.last=tdyISO();const m=Math.round(Number(String(w.intv).replace(',','.'))*12),td=dayStart();if(!f)return;if(!(m>0)){w.nxt='';return}
  if(f>td&&(heute||f>addDaysD(td,Math.round(m*15.2))))return;let k=1;while(addMonthsD(f,m*k)<=td)k++;w.nxt=isoD(addMonthsD(f,m*k))}
 function wartEvents(){const o=cur();if(!o.wart)return[];wartFix(o);return o.wart.filter(w=>w.on&&wartNext(w)).map(w=>({date:isoD(wartNext(w)),title:'Fällig: '+w.name,rep:'none',unit:''}))}
-const _ae3=autoEvents;autoEvents=function(){return _ae3().concat(wartEvents(),rgEvents(),rpaEvents(),window.vtrEvents?vtrEvents():[],window.hausEvents?hausEvents():[])};
+const _ae3=autoEvents;autoEvents=function(){return _ae3().concat(wartEvents(),rgEvents(),rpaEvents(),window.vtrEvents?vtrEvents():[],window.hausEvents?hausEvents():[],window.schEvents?schEvents():[])};
 function wartRender(){const e=$('wt-list');if(!e)return;const o=cur(),W=wartInit(o),td=dayStart();
  e.innerHTML=W.map((w,i)=>{const n=wartNext(w),dd=n?Math.round((n-td)/864e5):null,st=!w.on?'':!n?'Datum der letzten Durchführung eintragen':dd<0?'überfällig seit '+(-dd)+' Tagen':dd<=60?'fällig in '+dd+' Tagen':'in Ordnung';
   const iv=(WIV.find(x=>Number(x[0].replace(',','.'))===Number(String(w.intv).replace(',','.')))||['','alle '+String(w.intv).replace('.',',')+' Jahre'])[1],b=!w.on?['e','Aus']:!n?['v','Datum fehlt']:dd<0?['x','Überfällig']:dd<=60?['v',dd===0?'Heute fällig':dd===1?'Morgen fällig':'In '+dd+' Tagen']:['','In Ordnung'];
@@ -3973,6 +3973,7 @@ function dkAll(){const o=cur(),L=[],seen=new Set(),add=(t,unit,kat,pfad,x)=>{if(
  (o.tickets||[]).forEach(t=>(t.fotos||[]).forEach(f=>add(t.date,un(t.unit),'Tickets',f.pfad,{info:'Ticket '+(t.nr||'')+': '+t.titel})));
  ((o.ea||{}).pf||[]).forEach(f=>add(f.t,'Haus','Energieausweis',f.pfad,{}));
  (o.vtr||[]).forEach(v=>(v.pf||[]).forEach(f=>add(f.t,'Haus','Verträge',f.pfad,{info:[v.art,v.name].filter(Boolean).join(', ')})));
+ (o.schad||[]).forEach(x=>[].concat(x.pf||[],...(x.re||[]).map(q=>q.pf||[])).forEach(f=>add(f.t||x.d,'Haus','Schäden',f.pfad,{info:x.titel||x.art})));(o.ang||[]).forEach(a=>(a.L||[]).forEach(q=>(q.pf||[]).forEach(f=>add(f.t,'Haus','Angebote',f.pfad,{info:[a.titel,q.firma].filter(Boolean).join(', ')}))));
  (o.repairs||[]).forEach(r=>[].concat(r.fotos||[],r.rech||[]).forEach(f=>f&&add(r.date,un(r.unit),'Reparaturen',f.pfad,{info:r.desc})));
  (o.vr||[]).forEach(v=>{(v.kauf||[]).forEach(k=>(k.pf||[]).forEach(p=>add(k.d,'Haus','Rechnungen',p.pfad,{info:v.n})));Object.keys(v.end||{}).forEach(y=>((v.end[y]||{}).pf||[]).forEach(p=>add(y+'-12-31','Haus','Vorräte',p.pfad,{jahr:y,info:'Bestand '+v.n})))});
  return L.sort((a,b)=>b.t.localeCompare(a.t))}
